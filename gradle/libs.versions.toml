@@ -5,8 +5,7 @@ dokka = "1.9.20"
 detekt = "1.23.6"
 kover = "0.9.1"
 sonarqube = "7.0.0.6105"
-khorum-plugins = "1.0.3"
-khorum-publishing = "1.0.5"
+maven-publish = "0.34.0"
 meta-dsl = "1.0.15"
 kotlinpoet = "2.1.0"
 google-auto-service = "1.1.1"
@@ -55,7 +54,4 @@ dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }
 detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
 kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
 sonarqube = { id = "org.sonarqube", version.ref = "sonarqube" }
-khorum-pipeline = { id = "org.khorum.oss.plugins.open.pipeline", version.ref = "khorum-plugins" }
-khorum-secrets = { id = "org.khorum.oss.plugins.open.secrets", version.ref = "khorum-plugins" }
-khorum-maven-artifacts = { id = "org.khorum.oss.plugins.open.publishing.maven-generated-artifacts", version.ref = "khorum-publishing" }
-khorum-digital-ocean = { id = "org.khorum.oss.plugins.open.publishing.digital-ocean-spaces", version.ref = "khorum-publishing" }
+maven-publish = { id = "com.vanniktech.maven.publish", version.ref = "maven-publish" }

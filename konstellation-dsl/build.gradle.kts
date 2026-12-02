@@ -1,6 +1,7 @@
+import com.vanniktech.maven.publish.JavadocJar
+import com.vanniktech.maven.publish.KotlinJvm
 import io.gitlab.arturbosch.detekt.Detekt
 import io.gitlab.arturbosch.detekt.DetektCreateBaselineTask
-import org.khorum.oss.plugins.open.secrets.getPropertyOrEnv
 
 val dslVersion: String by rootProject.extra
 val metaDslVersion: String by rootProject.extra
@@ -8,16 +9,13 @@ val metaDslVersion: String by rootProject.extra
 plugins {
     id("io.gitlab.arturbosch.detekt")
     `java-library`
-    `maven-publish`
-    signing
-
-    id("org.khorum.oss.plugins.open.secrets")
-    id("org.khorum.oss.plugins.open.publishing.maven-generated-artifacts")
-    id("org.khorum.oss.plugins.open.publishing.digital-ocean-spaces")
+    id("com.vanniktech.maven.publish")
 }
 
 group = "org.khorum.oss.konstellation"
-version = dslVersion
+// -Psnapshot=true publishes VERSION-SNAPSHOT to the Central Portal snapshot repository.
+val isSnapshot = providers.gradleProperty("snapshot").orNull == "true"
+version = dslVersion + if (isSnapshot) "-SNAPSHOT" else ""
 
 dependencies {
     implementation(rootProject.libs.konstellation.meta.dsl)
@@ -71,61 +69,55 @@ tasks.withType<DetektCreateBaselineTask>().configureEach {
     jvmTarget = JavaVersion.VERSION_21.majorVersion
 }
 
-digitalOceanSpacesPublishing {
-    bucket = "open-reliquary"
-    accessKey = project.getPropertyOrEnv("spaces.key", "DO_SPACES_API_KEY")
-    secretKey = project.getPropertyOrEnv("spaces.secret", "DO_SPACES_SECRET")
-    publishedVersion = version.toString()
-    signingRequired = true
-}
+mavenPublishing {
+    // Builds the -sources.jar and the Dokka -javadoc.jar that Maven Central requires.
+    configure(
+        KotlinJvm(
+            javadocJar = JavadocJar.Dokka("dokkaJavadoc"),
+            sourcesJar = true,
+        )
+    )
 
-signing {
-    val signingKey = providers.environmentVariable("GPG_SIGNING_KEY").orNull
-    val signingPassword = providers.environmentVariable("GPG_SIGNING_PASSWORD").orNull
+    coordinates("org.khorum.oss.konstellation", "konstellation-dsl", version.toString())
 
-    if (signingKey != null) {
-        useInMemoryPgpKeys(signingKey, signingPassword)
-    } else {
-        useGpgCmd()
+    // Central Portal upload. Needs the mavenCentralUsername / mavenCentralPassword Gradle
+    // properties (a Portal user token). `publishToMavenCentral` uploads and leaves the
+    // deployment in the Portal for review; `publishAndReleaseToMavenCentral` also releases it.
+    publishToMavenCentral()
+
+    // Central requires signatures. Sign only when a key is supplied (CI passes it as
+    // ORG_GRADLE_PROJECT_signingInMemoryKey), so publishToMavenLocal works without one.
+    if (!providers.gradleProperty("signingInMemoryKey").orNull.isNullOrBlank()) {
+        signAllPublications()
     }
-    sign(publishing.publications)
-    afterEvaluate {
-        tasks.named("uploadToDigitalOceanSpaces") {
-            dependsOn(tasks.withType<Sign>())
+
+    pom {
+        name.set("Konstellation DSL Builder")
+        description.set("An annotation based DSL Builder for Kotlin.")
+        url.set("https://github.com/khorum-tech/konstellation-dsl")
+
+        licenses {
+            license {
+                name.set("Apache License, Version 2.0")
+                url.set("https://www.apache.org/licenses/LICENSE-2.0")
+            }
         }
-    }
-}
 
-tasks.withType<PublishToMavenRepository>().configureEach {
-    dependsOn(tasks.withType<Sign>())
-}
-
-mavenGeneratedArtifacts {
-    publicationName = "digitalOceanSpaces"
-    name = "Konstellation DSL Builder"
-    description = """
-            An annotation based DSL Builder for Kotlin.
-        """
-    websiteUrl = "https://github.com/khorum-oss/konstellation-dsl/tree/main/dsl"
-
-    licenses {
-        license {
-            name = "Apache License, Version 2.0"
-            url = "https://www.apache.org/licenses/LICENSE-2.0"
+        developers {
+            developer {
+                id.set("khorum-oss")
+                name.set("Khorum OSS Team")
+                email.set("khorum.oss@gmail.com")
+                organization.set("Khorum OSS")
+                organizationUrl.set("https://github.com/khorum-tech")
+            }
         }
-    }
 
-    developers {
-        developer {
-            id = "khorum-oss"
-            name = "Khorum OSS Team"
-            email = "khorum.oss@gmail.com"
-            organization = "Khorum OSS"
+        scm {
+            url.set("https://github.com/khorum-tech/konstellation-dsl")
+            connection.set("scm:git:https://github.com/khorum-tech/konstellation-dsl.git")
+            developerConnection.set("scm:git:ssh://git@github.com/khorum-tech/konstellation-dsl.git")
         }
-    }
-
-    scm {
-        connection = "https://github.com/khorum-oss/konstellation-dsl.git"
     }
 }
 
