@@ -59,9 +59,6 @@ fun Project.sharedRepositories() {
         mavenCentral()
         google()
         maven { url = uri("https://www.jetbrains.com/intellij-repository/releases") }
-        // konstellation-meta-dsl releases up to 1.0.15 live here. Drop this repository once
-        // the meta-dsl version in libs.versions.toml is on Maven Central.
-        maven { url = uri("https://open-reliquary.nyc3.cdn.digitaloceanspaces.com") }
     }
 }
 

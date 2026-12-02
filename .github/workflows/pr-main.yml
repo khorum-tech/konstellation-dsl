@@ -35,13 +35,12 @@ jobs:
       min-coverage-overall: 40
 
   coverage:
-    name: Coverage Upload & SonarCloud
+    name: Coverage Upload
     needs: unit-tests
     uses: khorum-tech/public-cicd/.github/workflows/gradle-coverage-upload.yml@main
     with:
       coverage-report-task: koverMergedReport
       report-path: konstellation-dsl/build/reports/kover/report.xml
-      sonar-enabled: true
     secrets: inherit
 
   maven-dry-run:
