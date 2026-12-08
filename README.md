@@ -18,39 +18,65 @@ Konstellation eliminates the boilerplate of creating Kotlin DSLs by automaticall
 
 ## Quick Start
 
-### 1. Add Dependencies
+Konstellation is on Maven Central under `org.khorum.oss.konstellation`. The snippets below are
+copied from [examples/quickstart](examples/quickstart), which CI builds and runs against the
+published artifacts, so they stay in step with the latest release.
+
+### 1. Add the plugins and dependencies
 
 In your `build.gradle.kts`:
 
+<!-- quickstart: examples/quickstart/build.gradle.kts -->
 ```kotlin
 plugins {
-    id("com.google.devtools.ksp") version "1.9.0-1.0.13"
+    kotlin("jvm") version "2.1.20"
+    id("com.google.devtools.ksp") version "2.1.20-1.0.32"
+    application
 }
 
 dependencies {
-    implementation("io.violabs.konstellation:meta-dsl:x.x.x")
-    ksp("io.violabs.konstellation:dsl:x.x.x")
-}
-
-// Configure source sets for generated code
-kotlin.sourceSets["main"].kotlin {
-    srcDir("build/generated/ksp/main/kotlin")
+    implementation("org.khorum.oss.konstellation:konstellation-meta-dsl:1.0.16")
+    ksp("org.khorum.oss.konstellation:konstellation-dsl:2.0.15")
 }
 ```
+
+KSP adds the generated sources to the build for you.
 
 ### 2. Configure KSP
 
+<!-- quickstart: examples/quickstart/build.gradle.kts -->
 ```kotlin
 ksp {
-    arg("projectRootClasspath", "com.yourcompany.yourproject")
-    arg("dslBuilderClasspath", "com.yourcompany.yourproject.builders")
-    arg("dslMarkerClass", "com.yourcompany.yourproject.YourDSL")
+    arg("projectRootClasspath", "com.example.app")
+    arg("dslBuilderClasspath", "com.example.app")
+    arg("dslMarkerClass", "com.example.app.AppDsl")
 }
 ```
 
-### 3. Annotate Your Classes
+### 3. Add your DSL marker and builder interface
 
+Generated builders implement a `DslBuilder` interface that lives in the `dslBuilderClasspath`
+package, and are scoped by your `@DslMarker` annotation:
+
+<!-- quickstart: examples/quickstart/src/main/kotlin/com/example/app/DslBuilder.kt -->
 ```kotlin
+@DslMarker
+annotation class AppDsl
+
+@AppDsl
+interface DslBuilder<T> : CoreDslBuilder<T> {
+    override fun build(): T
+}
+```
+
+### 4. Annotate your classes
+
+`@GeneratedDsl` generates the builder. `@RootDsl` also generates the top-level
+`databaseConfig { }` function:
+
+<!-- quickstart: examples/quickstart/src/main/kotlin/com/example/app/DatabaseConfig.kt -->
+```kotlin
+@RootDsl
 @GeneratedDsl
 data class DatabaseConfig(
     val host: String,
@@ -60,15 +86,18 @@ data class DatabaseConfig(
 )
 ```
 
-### 4. Use Your Generated DSL
+### 5. Use your generated DSL
 
+Boolean properties get an accessor function, so `ssl()` turns SSL on:
+
+<!-- quickstart: examples/quickstart/src/main/kotlin/com/example/app/Main.kt -->
 ```kotlin
-val config = databaseConfig {
-    host = "localhost"
-    port = 5432
-    database = "myapp"
-    ssl = true
-}
+    val config = databaseConfig {
+        host = "localhost"
+        port = 5432
+        database = "myapp"
+        ssl()
+    }
 ```
 
 ## Annotations
@@ -79,13 +108,13 @@ Konstellation provides a comprehensive set of annotations to control DSL generat
 
 | Annotation | Purpose |
 |---|---|
-| `@GeneratedDsl` | Core entry point — marks a data class for DSL builder generation |
+| `@GeneratedDsl` | Core entry point — marks a data class for DSL builder generation, with an optional custom builder `name` |
+| `@RootDsl` | Generates a top-level DSL entry-point function for the class, with optional custom `name` and `alias` |
 
 ### Property-Level
 
 | Annotation | Purpose |
 |---|---|
-| `@RootDsl` | Generates a top-level DSL entry-point function for the property's type, with optional custom `name` and `alias` |
 | `@DefaultValue` | Sets the builder property's initial value instead of `null` |
 | `@ListDsl` | Configures list properties: size constraints, `uniqueElements`, `sorted`, accessor control |
 | `@MapDsl` | Configures map properties: size constraints, accessor control |
@@ -195,13 +224,21 @@ ksp {
 ## Project Structure
 
 ```
-konstellation/
-├── meta-dsl/          # Annotations for consumers
-├── dsl/               # KSP processor implementation
-├── core-test/         # Shared testing framework (Geordi)
-├── generate-test/     # Integration tests with generated DSL
-└── docs/              # Additional documentation
+konstellation-dsl/
+├── konstellation-dsl/   # KSP processor implementation (published)
+├── core-test/           # Shared testing framework (Geordi)
+├── generate-test/       # Integration tests with generated DSL
+├── cross-module-test/   # Builders consumed from another module
+├── examples/quickstart/ # README quick start, built against Maven Central in CI
+└── docs/                # Additional documentation
 ```
+
+The annotations live in their own repository,
+[konstellation-meta-dsl](https://github.com/khorum-tech/konstellation-meta-dsl).
+
+To build against an unreleased konstellation-meta-dsl from your local Maven repository, publish
+it there and pass `-PuseMavenLocal=true`. Maven Local is off by default and only serves
+`org.khorum` artifacts.
 
 ## Documentation
 
@@ -221,7 +258,6 @@ We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) f
 
 ## Roadmap
 
-- [ ] Change `@RootDsl` target from `PROPERTY` to `CLASS` in meta-dsl
 - [ ] Support for generic types
 - [ ] Fix logging issues
 
@@ -231,7 +267,7 @@ This project is licensed under the Apache License 2.0 - see the [LICENSE](LICENS
 
 ## Support
 
-- [Issue Tracker](https://github.com/khorum-oss/konstellation-dsl/issues)
+- [Issue Tracker](https://github.com/khorum-tech/konstellation-dsl/issues)
 
 ---
 

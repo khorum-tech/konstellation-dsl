@@ -1,11 +1,11 @@
 package org.khorum.oss.konstellation.dsl.process.root
 
 import com.google.devtools.ksp.symbol.KSClassDeclaration
-import com.squareup.kotlinpoet.ClassName
 import com.squareup.kotlinpoet.FunSpec
 import com.squareup.kotlinpoet.ksp.toClassName
 import org.khorum.oss.konstellation.dsl.builder.kotlinPoet
 import org.khorum.oss.konstellation.dsl.domain.BuilderConfig
+import org.khorum.oss.konstellation.dsl.domain.DslNaming
 import org.khorum.oss.konstellation.dsl.utils.cleanDocString
 
 /**
@@ -31,8 +31,7 @@ class DefaultRootFunctionGenerator : RootFunctionGenerator {
     ): FunSpec = kotlinPoet {
         function {
             val domainClassName = domain.toClassName()
-            val domainBuilderClassName =
-                ClassName(domainClassName.packageName, "${domainClassName.simpleName}DslBuilder")
+            val domainBuilderClassName = DslNaming.builderClassName(domain)
             funName = customName ?: domain.simpleName.asString().let { n ->
                 n.first().lowercase() + n.substring(1)
             }

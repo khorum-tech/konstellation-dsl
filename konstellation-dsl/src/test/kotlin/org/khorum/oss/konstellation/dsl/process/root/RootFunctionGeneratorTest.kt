@@ -1,7 +1,9 @@
 package org.khorum.oss.konstellation.dsl.process.root
 
+import com.google.devtools.ksp.symbol.KSAnnotation
 import com.google.devtools.ksp.symbol.KSClassDeclaration
 import com.google.devtools.ksp.symbol.KSName
+import com.google.devtools.ksp.symbol.KSValueArgument
 import com.squareup.kotlinpoet.ClassName
 import com.squareup.kotlinpoet.ksp.toClassName
 import io.mockk.mockk
@@ -25,6 +27,10 @@ class RootFunctionGeneratorTest : UnitSim() {
         val simpleName: KSName = mockk()
         every { simpleName.asString() } returns "StarShip"
         every { domain.simpleName } returns simpleName
+        val packageName: KSName = mockk()
+        every { packageName.asString() } returns "org.test"
+        every { domain.packageName } returns packageName
+        every { domain.annotations } returns emptySequence()
         every { domain.docString } returns ""
     }
 
@@ -114,5 +120,54 @@ class RootFunctionGeneratorTest : UnitSim() {
                 generator.generate(domain, builderConfig()).toString().contains("/**")
             }
         }
+    }
+
+    @Test
+    fun `generate builds the default builder class name`() = test {
+        given {
+            expect { "org.test.StarShipDslBuilder" }
+            whenever {
+                generator.generate(domain, builderConfig()).body.toString()
+                    .lineSequence().first().substringAfter("val builder = ").substringBefore("()")
+            }
+        }
+    }
+
+    @Test
+    fun `generate uses the builder name set by GeneratedDsl name`() = test {
+        given {
+            every { domain.annotations } returns sequenceOf(generatedDslAnnotation("Vessel"))
+            expect { true }
+            whenever {
+                val fn = generator.generate(domain, builderConfig())
+                val text = fn.toString()
+                fn.name == "starShip" &&
+                    text.contains("org.test.VesselDslBuilder") &&
+                    !text.contains("StarShipDslBuilder")
+            }
+        }
+    }
+
+    @Test
+    fun `generate ignores a blank GeneratedDsl name`() = test {
+        given {
+            every { domain.annotations } returns sequenceOf(generatedDslAnnotation(" "))
+            expect { true }
+            whenever { generator.generate(domain, builderConfig()).toString().contains("org.test.StarShipDslBuilder") }
+        }
+    }
+
+    private fun generatedDslAnnotation(name: String): KSAnnotation {
+        val ann: KSAnnotation = mockk()
+        val shortName: KSName = mockk()
+        every { shortName.asString() } returns "GeneratedDsl"
+        every { ann.shortName } returns shortName
+        val argName: KSName = mockk()
+        every { argName.asString() } returns "name"
+        val arg: KSValueArgument = mockk()
+        every { arg.name } returns argName
+        every { arg.value } returns name
+        every { ann.arguments } returns listOf(arg)
+        return ann
     }
 }

@@ -14,6 +14,11 @@ group = "org.khorum.oss.konstellation"
 extra["dslVersion"] = file("VERSION").readText().trim()
 extra["metaDslVersion"] = libs.versions.meta.dsl.get()
 
+// Maven Local is for local development only (e.g. testing an unreleased konstellation-meta-dsl).
+// Turn it on with -PuseMavenLocal=true or useMavenLocal=true in ~/.gradle/gradle.properties.
+// It only serves org.khorum artifacts, so nothing else can be swapped in from ~/.m2.
+val useMavenLocal = providers.gradleProperty("useMavenLocal").map { it.toBoolean() }.getOrElse(false)
+
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(21)
@@ -55,7 +60,11 @@ allprojects {
 
 fun Project.sharedRepositories() {
     repositories {
-        mavenLocal()
+        if (useMavenLocal) {
+            mavenLocal {
+                content { includeGroupByRegex("org\\.khorum(\\..*)?") }
+            }
+        }
         mavenCentral()
         google()
         maven { url = uri("https://www.jetbrains.com/intellij-repository/releases") }

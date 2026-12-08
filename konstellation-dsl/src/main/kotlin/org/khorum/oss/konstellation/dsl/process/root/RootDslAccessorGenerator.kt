@@ -51,8 +51,11 @@ class DefaultRootDslAccessorGenerator(
             }
         }
 
+        // One file holds a function for every root, so it depends on all of them. It must be
+        // aggregating: as an isolating output, an incremental build that touched only one root
+        // would rewrite RootDslAccessor with that root's function alone and drop the others.
         val containingFiles = domains.mapNotNull { it.first.containingFile }.toTypedArray()
-        val dependencies = Dependencies(aggregating = false, sources = containingFiles)
+        val dependencies = Dependencies(aggregating = true, sources = containingFiles)
 
         fileSpec.writeTo(codeGenerator, dependencies)
         logger.debug("file written: RootDslAccessor", tier = 1)
