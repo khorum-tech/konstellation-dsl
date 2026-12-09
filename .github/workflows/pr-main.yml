@@ -13,19 +13,19 @@ concurrency:
 
 jobs:
   build-check:
-    uses: khorum-tech/public-cicd/.github/workflows/gradle-build.yml@eaccdf98275bb882330dad8891d85543f75bb03f # public-cicd main (PR 6 merge)
+    uses: khorum-tech/public-cicd/.github/workflows/gradle-build.yml@fcd43f5bacc62d9be975aef0d175fb074ad823c3 # public-cicd main (PR 7 merge)
     with:
       java-version: '21'
 
   detekt-check:
     needs: build-check
-    uses: khorum-tech/public-cicd/.github/workflows/gradle-detekt.yml@eaccdf98275bb882330dad8891d85543f75bb03f # public-cicd main (PR 6 merge)
+    uses: khorum-tech/public-cicd/.github/workflows/gradle-detekt.yml@fcd43f5bacc62d9be975aef0d175fb074ad823c3 # public-cicd main (PR 7 merge)
     with:
       java-version: '21'
 
   unit-tests:
     needs: build-check
-    uses: khorum-tech/public-cicd/.github/workflows/gradle-unit-tests.yml@eaccdf98275bb882330dad8891d85543f75bb03f # public-cicd main (PR 6 merge)
+    uses: khorum-tech/public-cicd/.github/workflows/gradle-unit-tests.yml@fcd43f5bacc62d9be975aef0d175fb074ad823c3 # public-cicd main (PR 7 merge)
     permissions:
       contents: read
       pull-requests: write
@@ -37,7 +37,7 @@ jobs:
   coverage:
     name: Coverage Upload
     needs: unit-tests
-    uses: khorum-tech/public-cicd/.github/workflows/gradle-coverage-upload.yml@eaccdf98275bb882330dad8891d85543f75bb03f # public-cicd main (PR 6 merge)
+    uses: khorum-tech/public-cicd/.github/workflows/gradle-coverage-upload.yml@fcd43f5bacc62d9be975aef0d175fb074ad823c3 # public-cicd main (PR 7 merge)
     with:
       coverage-report-task: koverMergedReport
       report-path: konstellation-dsl/build/reports/kover/report.xml
@@ -50,18 +50,17 @@ jobs:
     needs: build-check
     permissions:
       contents: read
-    uses: khorum-tech/public-cicd/.github/workflows/gradle-maven-central-publish.yml@eaccdf98275bb882330dad8891d85543f75bb03f # public-cicd main (PR 6 merge)
+    uses: khorum-tech/public-cicd/.github/workflows/gradle-maven-central-publish.yml@fcd43f5bacc62d9be975aef0d175fb074ad823c3 # public-cicd main (PR 7 merge)
     with:
       mode: dry-run
       module: ':konstellation-dsl'
 
   # Checks the README quick start against examples/quickstart and the real versions (version
   # catalog and latest release tag), then builds and runs the example against Maven Central.
-  # Temporary pin to the public-cicd PR 7 branch commit; repin to its merge commit once merged.
   readme-quickstart:
     permissions:
       contents: read
-    uses: khorum-tech/public-cicd/.github/workflows/readme-quickstart.yml@5e1c4af82c1bcb1c69640c6d3fe19c1a7a7863c1 # public-cicd PR 7 (unmerged)
+    uses: khorum-tech/public-cicd/.github/workflows/readme-quickstart.yml@fcd43f5bacc62d9be975aef0d175fb074ad823c3 # public-cicd main (PR 7 merge)
     with:
       versions: |
         kotlin   plugin:org.jetbrains.kotlin.jvm                       catalog:kotlin
@@ -77,7 +76,7 @@ jobs:
       - detekt-check
       - coverage
     if: always()
-    uses: khorum-tech/public-cicd/.github/workflows/notify-discord.yml@eaccdf98275bb882330dad8891d85543f75bb03f # public-cicd main (PR 6 merge)
+    uses: khorum-tech/public-cicd/.github/workflows/notify-discord.yml@fcd43f5bacc62d9be975aef0d175fb074ad823c3 # public-cicd main (PR 7 merge)
     with:
       runs-on: ubuntu-latest
       workflow_name: ${{ github.workflow }}

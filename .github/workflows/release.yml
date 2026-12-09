@@ -8,7 +8,7 @@ run-name: Release ${{ github.ref_name }} by ${{ github.actor }}
 # VERSION on main is bumped to the next patch (2.0.14 -> 2.0.15).
 # The release fails if the Maven Central secrets are missing: the GitHub release notes, the
 # VERSION bump and a success notice only happen after Central actually took the release.
-# Publishing waits on the "maven-central" environment, so its protection rules (required
+# The publish job runs in the "maven-central" environment, so its protection rules (required
 # reviewers, allowed tags) decide who can release.
 # The shared steps live in khorum-tech/public-cicd, pinned to a reviewed commit. To move to a
 # newer public-cicd, review its changes and update every SHA below together.
@@ -23,23 +23,23 @@ concurrency:
 
 jobs:
   verify-tag:
-    uses: khorum-tech/public-cicd/.github/workflows/release-verify-tag.yml@eaccdf98275bb882330dad8891d85543f75bb03f # public-cicd main (PR 6 merge)
+    uses: khorum-tech/public-cicd/.github/workflows/release-verify-tag.yml@fcd43f5bacc62d9be975aef0d175fb074ad823c3 # public-cicd main (PR 7 merge)
 
   build-check:
     needs: verify-tag
-    uses: khorum-tech/public-cicd/.github/workflows/gradle-build.yml@eaccdf98275bb882330dad8891d85543f75bb03f # public-cicd main (PR 6 merge)
+    uses: khorum-tech/public-cicd/.github/workflows/gradle-build.yml@fcd43f5bacc62d9be975aef0d175fb074ad823c3 # public-cicd main (PR 7 merge)
     with:
       java-version: '21'
 
   detekt-check:
     needs: build-check
-    uses: khorum-tech/public-cicd/.github/workflows/gradle-detekt.yml@eaccdf98275bb882330dad8891d85543f75bb03f # public-cicd main (PR 6 merge)
+    uses: khorum-tech/public-cicd/.github/workflows/gradle-detekt.yml@fcd43f5bacc62d9be975aef0d175fb074ad823c3 # public-cicd main (PR 7 merge)
     with:
       java-version: '21'
 
   unit-tests:
     needs: build-check
-    uses: khorum-tech/public-cicd/.github/workflows/gradle-unit-tests.yml@eaccdf98275bb882330dad8891d85543f75bb03f # public-cicd main (PR 6 merge)
+    uses: khorum-tech/public-cicd/.github/workflows/gradle-unit-tests.yml@fcd43f5bacc62d9be975aef0d175fb074ad823c3 # public-cicd main (PR 7 merge)
     permissions:
       contents: read
       pull-requests: write
@@ -49,27 +49,16 @@ jobs:
       min-coverage-overall: 40
       add-pr-coverage-comment: false
 
-  release-gate:
-    name: Release approval
-    needs: [ verify-tag, detekt-check, unit-tests ]
-    runs-on: ubuntu-latest
-    environment: maven-central
-    permissions: {}
-    steps:
-      - name: Approved
-        env:
-          VERSION: ${{ needs.verify-tag.outputs.version }}
-        run: echo "Release of $VERSION approved for Maven Central."
-
   publish:
-    needs: [ verify-tag, release-gate ]
+    needs: [ verify-tag, detekt-check, unit-tests ]
     permissions:
       contents: read
-    uses: khorum-tech/public-cicd/.github/workflows/gradle-maven-central-publish.yml@eaccdf98275bb882330dad8891d85543f75bb03f # public-cicd main (PR 6 merge)
+    uses: khorum-tech/public-cicd/.github/workflows/gradle-maven-central-publish.yml@fcd43f5bacc62d9be975aef0d175fb074ad823c3 # public-cicd main (PR 7 merge)
     with:
       mode: release
       module: ':konstellation-dsl'
       require-secrets: true
+      environment: maven-central
     secrets:
       MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
       MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
@@ -81,14 +70,14 @@ jobs:
     if: needs.publish.outputs.maven-central == 'published'
     permissions:
       contents: write
-    uses: khorum-tech/public-cicd/.github/workflows/github-release.yml@eaccdf98275bb882330dad8891d85543f75bb03f # public-cicd main (PR 6 merge)
+    uses: khorum-tech/public-cicd/.github/workflows/github-release.yml@fcd43f5bacc62d9be975aef0d175fb074ad823c3 # public-cicd main (PR 7 merge)
 
   bump-version:
     needs: [ verify-tag, publish ]
     if: needs.publish.outputs.maven-central == 'published'
     permissions:
       contents: write
-    uses: khorum-tech/public-cicd/.github/workflows/version-bump.yml@eaccdf98275bb882330dad8891d85543f75bb03f # public-cicd main (PR 6 merge)
+    uses: khorum-tech/public-cicd/.github/workflows/version-bump.yml@fcd43f5bacc62d9be975aef0d175fb074ad823c3 # public-cicd main (PR 7 merge)
     with:
       ref: main
       bump-type: patch
@@ -98,7 +87,7 @@ jobs:
     name: Notify Discord
     needs: [ verify-tag, publish, github-release, bump-version ]
     if: always()
-    uses: khorum-tech/public-cicd/.github/workflows/notify-discord.yml@eaccdf98275bb882330dad8891d85543f75bb03f # public-cicd main (PR 6 merge)
+    uses: khorum-tech/public-cicd/.github/workflows/notify-discord.yml@fcd43f5bacc62d9be975aef0d175fb074ad823c3 # public-cicd main (PR 7 merge)
     with:
       runs-on: ubuntu-latest
       workflow_name: ${{ github.workflow }}
