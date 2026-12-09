@@ -18,15 +18,15 @@ Konstellation eliminates the boilerplate of creating Kotlin DSLs by automaticall
 
 ## Quick Start
 
-Konstellation is on Maven Central under `org.khorum.oss.konstellation`. The snippets below are
-copied from [examples/quickstart](examples/quickstart), which CI builds and runs against the
-published artifacts, so they stay in step with the latest release.
+Konstellation is on Maven Central under `org.khorum.oss.konstellation`. The snippets below match
+[examples/quickstart](examples/quickstart), which CI builds and runs against the published
+artifacts. CI also checks the versions shown here against the version catalog and the latest
+release, so they stay in step with each release.
 
 ### 1. Add the plugins and dependencies
 
 In your `build.gradle.kts`:
 
-<!-- quickstart: examples/quickstart/build.gradle.kts -->
 ```kotlin
 plugins {
     kotlin("jvm") version "2.1.20"
