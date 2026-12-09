@@ -24,7 +24,7 @@ class WarpDriveEngine : TestTemplateInvocationContextProvider {
      * @param context The context in which the support is evaluated.
      * @return Boolean indicating whether the test template is supported.
      */
-    override fun supportsTestTemplate(context: ExtensionContext?): Boolean {
+    override fun supportsTestTemplate(context: ExtensionContext): Boolean {
         return true
     }
 
@@ -41,9 +41,9 @@ class WarpDriveEngine : TestTemplateInvocationContextProvider {
      * @throws Exception if no scenarios are found for the given test method.
      */
     override fun provideTestTemplateInvocationContexts(
-        context: ExtensionContext?
+        context: ExtensionContext
     ): Stream<TestTemplateInvocationContext> {
-        val methodName: String = context?.requiredTestMethod?.name ?: throw NotFoundException.TestMethodName
+        val methodName: String = context.requiredTestMethod.name
 
         val objScenarios = SCENARIO_STORE[methodName]
 

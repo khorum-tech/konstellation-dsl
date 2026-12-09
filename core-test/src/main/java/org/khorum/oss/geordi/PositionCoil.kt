@@ -21,8 +21,8 @@ class PositionCoil<T : Any>(private val index: Int, private val input: T?) : Par
      * @param extensionContext Context for the extension, providing additional information.
      * @return Boolean indicating whether the parameter at the specified index is supported.
      */
-    override fun supportsParameter(parameterContext: ParameterContext?, extensionContext: ExtensionContext?): Boolean {
-        return parameterContext?.index == index
+    override fun supportsParameter(parameterContext: ParameterContext, extensionContext: ExtensionContext): Boolean {
+        return parameterContext.index == index
     }
 
     /**
@@ -35,7 +35,7 @@ class PositionCoil<T : Any>(private val index: Int, private val input: T?) : Par
      * @param extensionContext Context for the extension, providing additional information.
      * @return The value of the input parameter to be used, or null if not applicable.
      */
-    override fun resolveParameter(parameterContext: ParameterContext?, extensionContext: ExtensionContext?): Any? {
+    override fun resolveParameter(parameterContext: ParameterContext, extensionContext: ExtensionContext): Any? {
         return input
     }
 }
