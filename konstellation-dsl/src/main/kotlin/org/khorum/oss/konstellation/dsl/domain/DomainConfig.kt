@@ -10,7 +10,6 @@ import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
 import com.squareup.kotlinpoet.ksp.toClassName
 import com.squareup.kotlinpoet.ksp.toTypeName
 import org.khorum.oss.konstellation.dsl.utils.AnnotationLookup
-import org.khorum.oss.konstellation.metaDsl.annotation.GeneratedDsl
 import java.io.File
 
 /**
@@ -40,7 +39,7 @@ open class DomainConfig(
     var domain: KSClassDeclaration,
     val debug: Boolean
 ) {
-    open val dslBuilderPostfix: String = "DslBuilder"
+    open val dslBuilderPostfix: String = DslNaming.BUILDER_POSTFIX
     open val dslBuildFilePostfix: String = "Dsl"
     val packageName = domain.packageName.asString()
     val typeName = domain.simpleName.asString()
@@ -50,7 +49,7 @@ open class DomainConfig(
      * The custom name override from `@GeneratedDsl(name = "...")`.
      * If provided and non-empty, this overrides the default builder name.
      */
-    val customName: String? = resolveCustomName()
+    val customName: String? = DslNaming.customName(domain)
 
     /**
      * The base name used for the builder. If [customName] is provided, uses that;
@@ -71,13 +70,6 @@ open class DomainConfig(
      * These are copied into the generated builder.
      */
     val injectedMethods: List<InjectedMethod> = resolveInjectedMethods()
-
-    private fun resolveCustomName(): String? {
-        val annotation = AnnotationLookup.findAnnotation(domain.annotations, GeneratedDsl::class)
-            ?: return null
-        val name = AnnotationLookup.findArgumentValue<String>(annotation, GeneratedDsl::name.name)
-        return name?.takeIf { it.isNotBlank() }
-    }
 
     private fun resolveInjectedMethods(): List<InjectedMethod> {
         return domain.getDeclaredFunctions()

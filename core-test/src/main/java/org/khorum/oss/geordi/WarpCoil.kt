@@ -26,9 +26,7 @@ open class WarpCoil<T>(open val index: Int = -1, open val input: T) : ParameterR
      * @param extensionContext Context for the extension, providing additional information.
      * @return Boolean indicating whether the parameter is supported by this resolver.
      */
-    override fun supportsParameter(parameterContext: ParameterContext?, extensionContext: ExtensionContext?): Boolean {
-        if (parameterContext == null) return false
-
+    override fun supportsParameter(parameterContext: ParameterContext, extensionContext: ExtensionContext): Boolean {
         val inputType = input!!::class
         val parameterTypeJavaClass = parameterContext.parameter.type
         val parameterTypeKotlinClass = parameterContext.parameter.type.kotlin
@@ -49,7 +47,7 @@ open class WarpCoil<T>(open val index: Int = -1, open val input: T) : ParameterR
         return indicesMatch
     }
 
-    override fun resolveParameter(parameterContext: ParameterContext?, extensionContext: ExtensionContext?): T {
+    override fun resolveParameter(parameterContext: ParameterContext, extensionContext: ExtensionContext): T {
         return input
     }
 }

@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test
 /**
  * Tests for @RootDsl annotation features:
  * - Class-level @RootDsl with custom name
+ * - Root function with a custom builder name from @GeneratedDsl(name = ...)
  */
 class RootDslTest : UnitSim() {
 
@@ -32,6 +33,21 @@ class RootDslTest : UnitSim() {
                         shipNames("Enterprise")
                         shipAssignments("Enterprise" to "Sector 001")
                     }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `RootDsl - root function uses the builder named by GeneratedDsl name`() = test {
+        given {
+            expect { BeaconSignal(label = "Distress", frequency = "121.5") }
+
+            // beacon() must build with BeaconDslBuilder, the name from @GeneratedDsl(name = "Beacon")
+            whenever {
+                beacon {
+                    label = "Distress"
+                    frequency = "121.5"
                 }
             }
         }

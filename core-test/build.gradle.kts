@@ -7,7 +7,7 @@ dependencies {
     implementation(rootProject.libs.serialization.json)
     implementation(rootProject.libs.coroutines.core)
     implementation(kotlin("test"))
-    implementation(rootProject.libs.junit.jupiter.api.core.test)
+    implementation(rootProject.libs.junit.jupiter.api)
     implementation(rootProject.libs.mockk)
 }
 

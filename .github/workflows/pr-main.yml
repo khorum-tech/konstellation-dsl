@@ -13,19 +13,19 @@ concurrency:
 
 jobs:
   build-check:
-    uses: khorum-tech/public-cicd/.github/workflows/gradle-build.yml@main
+    uses: khorum-tech/public-cicd/.github/workflows/gradle-build.yml@fcd43f5bacc62d9be975aef0d175fb074ad823c3 # public-cicd main (PR 7 merge)
     with:
       java-version: '21'
 
   detekt-check:
     needs: build-check
-    uses: khorum-tech/public-cicd/.github/workflows/gradle-detekt.yml@main
+    uses: khorum-tech/public-cicd/.github/workflows/gradle-detekt.yml@fcd43f5bacc62d9be975aef0d175fb074ad823c3 # public-cicd main (PR 7 merge)
     with:
       java-version: '21'
 
   unit-tests:
     needs: build-check
-    uses: khorum-tech/public-cicd/.github/workflows/gradle-unit-tests.yml@main
+    uses: khorum-tech/public-cicd/.github/workflows/gradle-unit-tests.yml@fcd43f5bacc62d9be975aef0d175fb074ad823c3 # public-cicd main (PR 7 merge)
     permissions:
       contents: read
       pull-requests: write
@@ -37,21 +37,36 @@ jobs:
   coverage:
     name: Coverage Upload
     needs: unit-tests
-    uses: khorum-tech/public-cicd/.github/workflows/gradle-coverage-upload.yml@main
+    uses: khorum-tech/public-cicd/.github/workflows/gradle-coverage-upload.yml@fcd43f5bacc62d9be975aef0d175fb074ad823c3 # public-cicd main (PR 7 merge)
     with:
       coverage-report-task: koverMergedReport
       report-path: konstellation-dsl/build/reports/kover/report.xml
-    secrets: inherit
+    secrets:
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
   maven-dry-run:
     name: Maven Central dry run
     needs: build-check
     permissions:
       contents: read
-    uses: khorum-tech/public-cicd/.github/workflows/gradle-maven-central-publish.yml@main
+    uses: khorum-tech/public-cicd/.github/workflows/gradle-maven-central-publish.yml@fcd43f5bacc62d9be975aef0d175fb074ad823c3 # public-cicd main (PR 7 merge)
     with:
       mode: dry-run
       module: ':konstellation-dsl'
+
+  # Checks the README quick start against examples/quickstart and the real versions (version
+  # catalog and latest release tag), then builds and runs the example against Maven Central.
+  readme-quickstart:
+    permissions:
+      contents: read
+    uses: khorum-tech/public-cicd/.github/workflows/readme-quickstart.yml@fcd43f5bacc62d9be975aef0d175fb074ad823c3 # public-cicd main (PR 7 merge)
+    with:
+      versions: |
+        kotlin   plugin:org.jetbrains.kotlin.jvm                       catalog:kotlin
+        ksp      plugin:com.google.devtools.ksp                        catalog:ksp
+        metaDsl  org.khorum.oss.konstellation:konstellation-meta-dsl   catalog:meta-dsl
+        dsl      org.khorum.oss.konstellation:konstellation-dsl        release-tag
 
   notify-discord:
     name: Notify Discord
@@ -61,7 +76,7 @@ jobs:
       - detekt-check
       - coverage
     if: always()
-    uses: khorum-tech/public-cicd/.github/workflows/notify-discord.yml@main
+    uses: khorum-tech/public-cicd/.github/workflows/notify-discord.yml@fcd43f5bacc62d9be975aef0d175fb074ad823c3 # public-cicd main (PR 7 merge)
     with:
       runs-on: ubuntu-latest
       workflow_name: ${{ github.workflow }}

@@ -1,12 +1,14 @@
 package org.khorum.oss.konstellation.dsl.process.root
 
 import com.google.devtools.ksp.processing.CodeGenerator
+import com.google.devtools.ksp.processing.Dependencies
 import com.google.devtools.ksp.symbol.KSClassDeclaration
 import com.google.devtools.ksp.symbol.KSFile
 import com.google.devtools.ksp.symbol.KSName
 import com.squareup.kotlinpoet.ClassName
 import com.squareup.kotlinpoet.ksp.toClassName
 import io.mockk.mockk
+import io.mockk.slot
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import org.khorum.oss.geordi.UnitSim
@@ -15,6 +17,7 @@ import org.khorum.oss.konstellation.dsl.utils.Logger
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
+import java.io.ByteArrayOutputStream
 
 class RootDslAccessorGeneratorTest : UnitSim() {
 
@@ -38,10 +41,28 @@ class RootDslAccessorGeneratorTest : UnitSim() {
         val simpleName: KSName = mockk()
         every { simpleName.asString() } returns name
         every { domain.simpleName } returns simpleName
+        val packageName: KSName = mockk()
+        every { packageName.asString() } returns "org.test"
+        every { domain.packageName } returns packageName
+        every { domain.annotations } returns emptySequence()
         val file: KSFile = mockk()
         every { domain.containingFile } returns file
         every { domain.docString } returns ""
         return domain
+    }
+
+    private class Captured(val codeGenerator: CodeGenerator) {
+        val dependencies = slot<Dependencies>()
+        val output = ByteArrayOutputStream()
+    }
+
+    private fun capturingCodeGenerator(): Captured {
+        val codeGenerator: CodeGenerator = mockk()
+        val captured = Captured(codeGenerator)
+        io.mockk.every {
+            codeGenerator.createNewFile(capture(captured.dependencies), any(), any(), any())
+        } returns captured.output
+        return captured
     }
 
     private fun builderConfig() = BuilderConfig(
@@ -97,6 +118,48 @@ class RootDslAccessorGeneratorTest : UnitSim() {
                 } catch (_: Exception) {
                     true
                 }
+            }
+        }
+    }
+
+    @Test
+    fun `generate writes RootDslAccessor as an aggregating output over every root`() = test {
+        given {
+            val captured = capturingCodeGenerator()
+            val generator = DefaultRootDslAccessorGenerator()
+            val ship = mockDomain("StarShip")
+            val crew = mockDomain("Crew")
+
+            expect { true to 2 }
+            whenever {
+                generator.generate(
+                    captured.codeGenerator,
+                    listOf(Triple(ship, null, null), Triple(crew, null, null)),
+                    builderConfig()
+                )
+                val dependencies = captured.dependencies.captured
+                dependencies.aggregating to dependencies.originatingFiles.size
+            }
+        }
+    }
+
+    @Test
+    fun `generate writes a function for every root`() = test {
+        given {
+            val captured = capturingCodeGenerator()
+            val generator = DefaultRootDslAccessorGenerator()
+            val ship = mockDomain("StarShip")
+            val crew = mockDomain("Crew")
+
+            expect { true }
+            whenever {
+                generator.generate(
+                    captured.codeGenerator,
+                    listOf(Triple(ship, null, null), Triple(crew, null, null)),
+                    builderConfig()
+                )
+                val text = captured.output.toString(Charsets.UTF_8)
+                text.contains("fun starShip(") && text.contains("fun crew(")
             }
         }
     }

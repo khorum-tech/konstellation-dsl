@@ -16,9 +16,11 @@ concurrency:
 jobs:
   coverage:
     name: Coverage (main baseline)
-    uses: khorum-tech/public-cicd/.github/workflows/gradle-coverage-upload.yml@main
+    uses: khorum-tech/public-cicd/.github/workflows/gradle-coverage-upload.yml@fcd43f5bacc62d9be975aef0d175fb074ad823c3 # public-cicd main (PR 7 merge)
     with:
       ref: main
       coverage-report-task: koverMergedReport
       report-path: konstellation-dsl/build/reports/kover/report.xml
-    secrets: inherit
+    secrets:
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
