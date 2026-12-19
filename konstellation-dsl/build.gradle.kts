@@ -30,6 +30,12 @@ dependencies {
 
     testImplementation(project(":core-test"))
     testImplementation(rootProject.libs.mockk)
+
+    constraints {
+        // auto-service 1.1.1 brings guava 32.0.1-jre, which has a known vulnerability;
+        // this lifts it to the fixed version from the version catalog.
+        implementation(rootProject.libs.guava)
+    }
 }
 
 tasks.jar {

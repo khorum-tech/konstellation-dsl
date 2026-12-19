@@ -1,3 +1,13 @@
+buildscript {
+    dependencies {
+        constraints {
+            // Kover's coverage reporter still pulls freemarker 2.3.32, which has a known
+            // vulnerability; this lifts it to the fixed version from the version catalog.
+            classpath(libs.freemarker)
+        }
+    }
+}
+
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.dokka) apply false
