@@ -1,5 +1,6 @@
 import com.vanniktech.maven.publish.JavadocJar
 import com.vanniktech.maven.publish.KotlinJvm
+import com.vanniktech.maven.publish.SourcesJar
 import io.gitlab.arturbosch.detekt.Detekt
 import io.gitlab.arturbosch.detekt.DetektCreateBaselineTask
 
@@ -8,6 +9,7 @@ val metaDslVersion: String by rootProject.extra
 
 plugins {
     id("io.gitlab.arturbosch.detekt")
+    id("org.jetbrains.dokka-javadoc")
     `java-library`
     id("com.vanniktech.maven.publish")
 }
@@ -73,8 +75,8 @@ mavenPublishing {
     // Builds the -sources.jar and the Dokka -javadoc.jar that Maven Central requires.
     configure(
         KotlinJvm(
-            javadocJar = JavadocJar.Dokka("dokkaJavadoc"),
-            sourcesJar = true,
+            javadocJar = JavadocJar.Dokka("dokkaGeneratePublicationJavadoc"),
+            sourcesJar = SourcesJar.Sources(),
         )
     )
 
