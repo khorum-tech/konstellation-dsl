@@ -15,6 +15,7 @@ import org.khorum.oss.konstellation.dsl.utils.AnnotationLookup
 import org.khorum.oss.konstellation.dsl.utils.Colors
 import org.khorum.oss.konstellation.dsl.utils.VLoggable
 import org.khorum.oss.konstellation.dsl.utils.cleanDocString
+import org.khorum.oss.konstellation.dsl.utils.constructorPropertyNames
 import org.khorum.oss.konstellation.metaDsl.annotation.defaults.DefaultEnum
 import org.khorum.oss.konstellation.metaDsl.annotation.defaults.DefaultValue
 import org.khorum.oss.konstellation.metaDsl.annotation.defaults.state.DefaultState
@@ -51,7 +52,7 @@ class DefaultPropertySchemaService(
         }
 
         // Filter out @TransientDsl properties
-        val nonTransientProps = propsWithAnnotations.filter { (prop, annotations) ->
+        val annotatedProps = propsWithAnnotations.filter { (prop, annotations) ->
             val metadata = annotationExtractor.extract(annotations.asSequence())
             if (metadata.isTransient) {
                 logger.debug(
@@ -66,9 +67,21 @@ class DefaultPropertySchemaService(
             }
         }
 
-        val lastIndex = nonTransientProps.size - 1
+        // A property the constructor doesn't take is set by the class itself
+        val constructorPropNames = domain.constructorPropertyNames(
+            annotatedProps.map { (prop, _) -> prop.simpleName.asString() }
+        )
+        val constructorProps = annotatedProps.filter { (prop, _) ->
+            val name = prop.simpleName.asString()
+            val isAccepted = name in constructorPropNames
+            if (!isAccepted) {
+                logger.debug("Property '$name' is not a constructor parameter — skipping", tier = 2, branch = true)
+            }
+            isAccepted
+        }
+        val lastIndex = constructorProps.size - 1
 
-        return nonTransientProps
+        return constructorProps
             .mapIndexed { i, (prop, annotations) ->
                 val defaultValue = resolveDefaultValue(prop, annotations)
                 val annotationMetadata = annotationExtractor.extract(annotations.asSequence()).let { meta ->

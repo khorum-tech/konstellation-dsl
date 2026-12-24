@@ -3,11 +3,13 @@ package org.khorum.oss.konstellation.dsl.process.propSchema
 import com.google.devtools.ksp.symbol.KSAnnotation
 import com.google.devtools.ksp.symbol.KSClassDeclaration
 import com.google.devtools.ksp.symbol.KSFile
+import com.google.devtools.ksp.symbol.KSFunctionDeclaration
 import com.google.devtools.ksp.symbol.KSName
 import com.google.devtools.ksp.symbol.KSPropertyDeclaration
 import com.google.devtools.ksp.symbol.KSType
 import com.google.devtools.ksp.symbol.KSTypeReference
 import com.google.devtools.ksp.symbol.KSValueArgument
+import com.google.devtools.ksp.symbol.KSValueParameter
 import com.squareup.kotlinpoet.ClassName
 import com.squareup.kotlinpoet.STRING
 import com.squareup.kotlinpoet.ksp.toClassName
@@ -54,6 +56,7 @@ class DefaultPropertySchemaServiceTest : UnitSim() {
         ): DomainConfig {
             val domain: KSClassDeclaration = mockk()
             every { domain.toClassName() } returns ClassName("org.test", "TestClass")
+            every { domain.typeParameters } returns emptyList()
             every { domain.packageName } returns mockKSName("org.test")
             every { domain.simpleName } returns mockKSName("TestClass")
             every { domain.containingFile } returns mockk<KSFile>()
@@ -2492,6 +2495,59 @@ class DefaultPropertySchemaServiceTest : UnitSim() {
 
             expect { null }
             whenever { service.getParamsFromDomain(domainConfig).first().defaultValue }
+        }
+    }
+
+    // --- Constructor parameter filtering ---
+
+    private fun mockConstructor(vararg parameterNames: String): KSFunctionDeclaration {
+        val constructor: KSFunctionDeclaration = mockk()
+        io.mockk.every { constructor.simpleName } returns mockKSName("<init>")
+        io.mockk.every { constructor.parameters } returns parameterNames.map { parameterName ->
+            val parameter: KSValueParameter = mockk()
+            io.mockk.every { parameter.name } returns mockKSName(parameterName)
+            parameter
+        }
+        return constructor
+    }
+
+    private fun propNamesFor(
+        primary: KSFunctionDeclaration?,
+        secondary: List<KSFunctionDeclaration> = emptyList()
+    ): List<String> {
+        val props = sequenceOf(mockSimpleProp("description"), mockSimpleProp("type"))
+        val domainConfig = mockDomainConfig(props)
+        io.mockk.every { domainConfig.domain.declarations } returns (listOfNotNull(primary) + secondary).asSequence()
+        io.mockk.every { domainConfig.domain.primaryConstructor } returns primary
+        return DefaultPropertySchemaService().getParamsFromDomain(domainConfig).map { it.propName }
+    }
+
+    @Test
+    fun `getParamsFromDomain drops a property the primary constructor does not take`() = test {
+        given {
+            expect { listOf("description") }
+            whenever { propNamesFor(primary = mockConstructor("description")) }
+        }
+    }
+
+    @Test
+    fun `getParamsFromDomain keeps every property when a secondary constructor takes them all`() = test {
+        given {
+            expect { listOf("description", "type") }
+            whenever {
+                propNamesFor(
+                    primary = mockConstructor("description"),
+                    secondary = listOf(mockConstructor("description", "type"))
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `getParamsFromDomain keeps every property when there is no primary constructor`() = test {
+        given {
+            expect { listOf("description", "type") }
+            whenever { propNamesFor(primary = null, secondary = listOf(mockConstructor("description"))) }
         }
     }
 }

@@ -629,6 +629,7 @@ class DefaultPropertySchemaFactoryAdapterTest : UnitSim() {
 
                 val innerResolvedType: KSType = mockk()
                 io.mockk.every { innerResolvedType.declaration } returns innerDecl
+                io.mockk.every { innerResolvedType.arguments } returns emptyList()
                 val innerTypeRef: KSTypeReference = mockk()
                 io.mockk.every { innerTypeRef.resolve() } returns innerResolvedType
 
@@ -740,6 +741,7 @@ class DefaultPropertySchemaFactoryAdapterTest : UnitSim() {
                 io.mockk.every { valueDecl.toClassName() } returns ClassName("org.test", "Ship")
                 val valueResolvedType: KSType = mockk()
                 io.mockk.every { valueResolvedType.declaration } returns valueDecl
+                io.mockk.every { valueResolvedType.arguments } returns emptyList()
                 val valueTypeRef: KSTypeReference = mockk()
                 io.mockk.every { valueTypeRef.resolve() } returns valueResolvedType
                 val valueArg: KSTypeArgument = mockk(relaxed = true)

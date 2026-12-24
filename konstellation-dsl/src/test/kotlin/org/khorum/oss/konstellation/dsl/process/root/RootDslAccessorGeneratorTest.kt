@@ -38,6 +38,7 @@ class RootDslAccessorGeneratorTest : UnitSim() {
     private fun mockDomain(name: String): KSClassDeclaration {
         val domain: KSClassDeclaration = mockk()
         every { domain.toClassName() } returns ClassName("org.test", name)
+        every { domain.typeParameters } returns emptyList()
         val simpleName: KSName = mockk()
         every { simpleName.asString() } returns name
         every { domain.simpleName } returns simpleName
@@ -103,6 +104,7 @@ class RootDslAccessorGeneratorTest : UnitSim() {
             // Use relaxed mock since simpleName won't be called when customName is provided
             val domain: KSClassDeclaration = mockk(relaxed = true)
             every { domain.toClassName() } returns ClassName("org.test", "StarShip")
+            every { domain.typeParameters } returns emptyList()
             val file: KSFile = mockk()
             every { domain.containingFile } returns file
 

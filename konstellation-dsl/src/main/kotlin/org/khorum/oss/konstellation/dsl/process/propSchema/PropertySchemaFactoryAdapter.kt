@@ -26,6 +26,14 @@ interface PropertySchemaFactoryAdapter {
     val mapValueClassDeclaration: KSClassDeclaration?
     val defaultValue: DefaultPropertyValue?
 
+    // Type arguments for the builder behind a nested DSL type, when that type is generic
+    val propertyBuilderTypeArguments: List<TypeName> get() = emptyList()
+    val groupElementBuilderTypeArguments: List<TypeName> get() = emptyList()
+    val mapValueBuilderTypeArguments: List<TypeName> get() = emptyList()
+
+    /** The type of the group's items as declared on the property, type arguments included. */
+    val groupElementTypeName: TypeName? get() = groupElementClassName
+
     // DSL property generation options
     val withVararg: Boolean get() = true
     val withProvider: Boolean get() = true

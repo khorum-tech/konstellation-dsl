@@ -28,6 +28,8 @@ import org.khorum.oss.konstellation.dsl.schema.MapPropSchema
 import org.khorum.oss.konstellation.dsl.schema.SingleTransformPropSchema
 import org.khorum.oss.konstellation.dsl.utils.VLoggable
 import org.khorum.oss.konstellation.dsl.utils.cleanDocString
+import org.khorum.oss.konstellation.dsl.utils.constructorPropertyNames
+import org.khorum.oss.konstellation.dsl.utils.withTypeArguments
 import kotlin.reflect.KClass
 
 
@@ -210,7 +212,7 @@ abstract class AbstractPropertySchemaFactory<T : PropertySchemaFactoryAdapter, P
         return BuilderPropSchema(
             adapter.propName,
             adapter.actualPropTypeName,
-            nestedBuilderClassName,
+            nestedBuilderClassName.withTypeArguments(adapter.propertyBuilderTypeArguments),
             adapter.hasNullableAssignment,
             kdoc = kdoc,
             annotationMetadata = adapter.annotationMetadata
@@ -226,7 +228,9 @@ abstract class AbstractPropertySchemaFactory<T : PropertySchemaFactoryAdapter, P
             groupElementClassName,
             adapter.hasNullableAssignment,
             adapter.annotationMetadata,
-            adapter.defaultValue
+            adapter.defaultValue,
+            adapter.groupElementBuilderTypeArguments,
+            adapter.groupElementTypeName ?: groupElementClassName
         )
     }
 
@@ -239,7 +243,8 @@ abstract class AbstractPropertySchemaFactory<T : PropertySchemaFactoryAdapter, P
             mapDetails.valueType,
             adapter.hasNullableAssignment,
             adapter.annotationMetadata,
-            adapter.defaultValue
+            adapter.defaultValue,
+            adapter.mapValueBuilderTypeArguments
         )
     }
 
@@ -251,6 +256,7 @@ abstract class AbstractPropertySchemaFactory<T : PropertySchemaFactoryAdapter, P
         val props = declaration.getAllProperties()
             .map { it.simpleName.asString() }
             .toList()
+            .let { declaration.constructorPropertyNames(it) }
             .ifEmpty { return classDoc }
 
         val list = props.sorted().joinToString("\n") { "* [${builderClass.simpleName}.$it]" }

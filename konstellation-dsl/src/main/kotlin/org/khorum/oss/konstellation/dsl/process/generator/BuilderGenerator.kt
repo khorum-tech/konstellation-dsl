@@ -10,7 +10,6 @@ import com.squareup.kotlinpoet.TypeVariableName
 import com.squareup.kotlinpoet.CodeBlock
 import com.squareup.kotlinpoet.FileSpec
 import com.squareup.kotlinpoet.ClassName
-import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
 import com.squareup.kotlinpoet.joinToCode
 import com.squareup.kotlinpoet.ksp.writeTo
 import org.khorum.oss.konstellation.dsl.builder.AnnotationDecorator
@@ -26,6 +25,8 @@ import org.khorum.oss.konstellation.dsl.utils.VLoggable
 import org.khorum.oss.konstellation.dsl.utils.cleanDocString
 import org.khorum.oss.konstellation.dsl.utils.isGroupDsl
 import org.khorum.oss.konstellation.dsl.utils.hasMapDsl
+import org.khorum.oss.konstellation.dsl.utils.withTypeArguments
+import org.khorum.oss.konstellation.dsl.utils.withoutBounds
 
 /** * Interface for generating DSL builders.
  * This interface defines the contract for generating DSL builder files based on domain configurations.
@@ -142,7 +143,7 @@ class DefaultBuilderGenerator(
         params: List<DslPropSchema>,
         effectiveClassDoc: String?
     ): TypeSpec = kotlinPoet {
-        val domainClassName = domainConfig.domainClassName
+        val domainTypeName = domainConfig.domainTypeName
 
         type {
             annotations {
@@ -152,6 +153,7 @@ class DefaultBuilderGenerator(
             }
             public()
             name = domainConfig.builderName
+            typeVariables(domainConfig.typeVariables)
 
             // Add KDoc from @DslDescription on the class, falling back to source KDoc
             effectiveClassDoc?.let { kdoc(it) }
@@ -174,7 +176,7 @@ class DefaultBuilderGenerator(
                 add {
                     override()
                     funName = "build"
-                    returns = domainClassName
+                    returns = domainTypeName
 
                     statements {
                         // Emit all build-time statements (transformations, validations)
@@ -186,14 +188,14 @@ class DefaultBuilderGenerator(
                         val constructorParams = params
                             .map { CodeBlock.of("%N = %L", it.propName, it.propertyValueReturn()) }
                         if (constructorParams.isEmpty()) {
-                            addLine("return %T()", domainClassName)
+                            addLine("return %T()", domainTypeName)
                         } else {
                             val argumentsBlock = constructorParams.joinToCode(
                                 separator = ",\n    ",
                                 prefix = "\n    ",
                                 suffix = "\n"
                             )
-                            addLine("return %T(%L)", domainClassName, argumentsBlock)
+                            addLine("return %T(%L)", domainTypeName, argumentsBlock)
                         }
                     }
                 }
@@ -214,33 +216,43 @@ class DefaultBuilderGenerator(
                 logger.debug("typeAlias added: $it", tier = 1, branch = true)
             }
             .map { aliasBaseClassName ->
-                kotlinPoet {
+                val aliasTypeVariables = aliasTypeVariables(aliasBaseClassName, domainConfig)
+                val aliasParam = kotlinPoet {
                     param {
                         name = aliasBaseClassName
                             .replace(".", "")
                             .let { "${it}Scope" }
                         lambdaType {
-                            val hasMap = aliasBaseClassName.contains("MapGroup")
-                            val originalClassName = ClassName(domainConfig.packageName, aliasBaseClassName)
-                            receiver = if (hasMap)
-                                originalClassName.parameterizedBy(TypeVariableName("K"))
-                            else
-                                originalClassName
+                            receiver = ClassName(domainConfig.packageName, aliasBaseClassName)
+                                .withTypeArguments(aliasTypeVariables)
                         }
                     }
                 }
-            }
-            .map {
-                val hasMap = it.type.toString().contains("MapGroup")
                 kotlinPoet {
                     typeAlias {
-                        name = it.name
-                        type = it.type
-                        if (hasMap) typeVariables(TypeVariableName("K"))
+                        name = aliasParam.name
+                        type = aliasParam.type
+                        typeVariables(aliasTypeVariables)
                         effectiveClassDoc?.let { doc -> kdoc(doc) }
                     }
                 }
             }
+    }
+
+    /**
+     * The type variables of a scope alias: the map key for a `MapGroup`, then the domain's own type
+     * parameters, in the order the class behind the alias declares them.
+     */
+    private fun aliasTypeVariables(
+        aliasBaseClassName: String,
+        domainConfig: DomainConfig
+    ): List<TypeVariableName> {
+        val mapKey = if (aliasBaseClassName.endsWith(".MapGroup")) {
+            GroupGenerator.mapKeyVariable(domainConfig.typeVariables)
+        } else {
+            null
+        }
+        return listOfNotNull(mapKey) + domainConfig.typeVariables.withoutBounds()
     }
 
     @Suppress("SpreadOperator")
@@ -338,7 +350,7 @@ class DefaultBuilderGenerator(
         for (missing in missingProps) {
             logger.warn(
                 "@InjectDslMethod '${method.name}' references property '$missing' " +
-                    "which is not available in the builder (it may be @TransientDsl). " +
+                    "which is not available in the builder (it may be @TransientDsl or not a constructor parameter). " +
                     "This will cause a compile error in the generated code."
             )
         }

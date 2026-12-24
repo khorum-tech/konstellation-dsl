@@ -6,6 +6,7 @@ import com.google.devtools.ksp.symbol.KSFile
 import com.google.devtools.ksp.symbol.KSName
 import com.google.devtools.ksp.symbol.KSValueArgument
 import com.squareup.kotlinpoet.ClassName
+import com.squareup.kotlinpoet.TypeVariableName
 import com.squareup.kotlinpoet.ksp.toClassName
 import io.mockk.every
 import io.mockk.mockk
@@ -50,6 +51,7 @@ class GroupGeneratorTest : UnitSim() {
             val domain: KSClassDeclaration = mockk()
             every { domain.annotations } returns annotations.asSequence()
             every { domain.toClassName() } returns ClassName("org.test", "StarShip")
+            every { domain.typeParameters } returns emptyList()
             val pkgName: KSName = mockk()
             every { pkgName.asString() } returns "org.test"
             every { domain.packageName } returns pkgName
@@ -331,6 +333,32 @@ class GroupGeneratorTest : UnitSim() {
             whenever {
                 MapGroupGenerator().generate(builder, dc)
                 builder.build().toString().contains("class MapGroup")
+            }
+        }
+    }
+
+    @Test
+    fun `mapKeyVariable keeps the default for a class without type parameters`() = test {
+        given {
+            expect { "T" }
+            whenever { GroupGenerator.mapKeyVariable(emptyList(), default = "T").name }
+        }
+    }
+
+    @Test
+    fun `mapKeyVariable is K for a generic class`() = test {
+        given {
+            expect { "K" }
+            whenever { GroupGenerator.mapKeyVariable(listOf(TypeVariableName("T")), default = "T").name }
+        }
+    }
+
+    @Test
+    fun `mapKeyVariable skips names the generic class already uses`() = test {
+        given {
+            expect { "K3" }
+            whenever {
+                GroupGenerator.mapKeyVariable(listOf(TypeVariableName("K"), TypeVariableName("K2"))).name
             }
         }
     }

@@ -5,25 +5,34 @@ import com.squareup.kotlinpoet.FunSpec
 import com.squareup.kotlinpoet.PropertySpec
 import com.squareup.kotlinpoet.TypeName
 import org.khorum.oss.konstellation.dsl.builder.kotlinPoet
+import org.khorum.oss.konstellation.dsl.builder.kpListOf
 import org.khorum.oss.konstellation.dsl.domain.DefaultPropertyValue
 import org.khorum.oss.konstellation.dsl.domain.PropertyAnnotationMetadata
+import org.khorum.oss.konstellation.dsl.utils.withTypeArguments
 
 /**
  * Schema for a property that represents a group of items in the DSL.
+ *
+ * @param builtClassName The class of the items.
+ * @param builderTypeArguments The type arguments for the items' builder, when their class is generic.
+ * @param builtTypeName The type of the items as the property declares it, type arguments included.
  */
+@Suppress("LongParameterList")
 class GroupPropSchema(
     override val propName: String,
     originalPropertyType: TypeName,
     private val builtClassName: ClassName,
     override val nullableAssignment: Boolean = true,
     override val annotationMetadata: PropertyAnnotationMetadata = PropertyAnnotationMetadata(),
-    override val defaultValue: DefaultPropertyValue? = null
+    override val defaultValue: DefaultPropertyValue? = null,
+    private val builderTypeArguments: List<TypeName> = emptyList(),
+    private val builtTypeName: TypeName = builtClassName
 ) : DslPropSchema {
     override val propTypeName: TypeName = originalPropertyType
     override val iterableType: DslPropSchema.IterableType = DslPropSchema.IterableType.COLLECTION
 
     override fun toPropertySpec(): PropertySpec = kotlinPoet {
-        val assignmentType = listTypeOf(builtClassName)
+        val assignmentType = kpListOf(builtTypeName)
 
         property {
             protected()
@@ -38,7 +47,7 @@ class GroupPropSchema(
         val receiverName = builtClassName.nestedClass(
             extensionName = "DslBuilder",
             nestedClassName = "Group"
-        )
+        ).withTypeArguments(builderTypeArguments)
         val desc = annotationMetadata.effectiveDescription
 
         functions {

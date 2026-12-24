@@ -33,6 +33,7 @@ class DomainConfigTest : UnitSim() {
         every { mockDomain.simpleName } returns simpleName
 
         every { mockDomain.toClassName() } returns ClassName("org.khorum.oss.test", "StarShip")
+        every { mockDomain.typeParameters } returns emptyList()
         every { mockDomain.containingFile } returns mockFile
         every { mockDomain.annotations } returns emptySequence()
         every { mockDomain.declarations } returns emptySequence()

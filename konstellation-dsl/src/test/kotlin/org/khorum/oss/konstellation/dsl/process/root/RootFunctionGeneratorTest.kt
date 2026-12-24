@@ -3,9 +3,13 @@ package org.khorum.oss.konstellation.dsl.process.root
 import com.google.devtools.ksp.symbol.KSAnnotation
 import com.google.devtools.ksp.symbol.KSClassDeclaration
 import com.google.devtools.ksp.symbol.KSName
+import com.google.devtools.ksp.symbol.KSTypeParameter
+import com.google.devtools.ksp.symbol.KSTypeReference
 import com.google.devtools.ksp.symbol.KSValueArgument
+import com.google.devtools.ksp.symbol.Variance
 import com.squareup.kotlinpoet.ClassName
 import com.squareup.kotlinpoet.ksp.toClassName
+import com.squareup.kotlinpoet.ksp.toTypeName
 import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
@@ -24,6 +28,7 @@ class RootFunctionGeneratorTest : UnitSim() {
     fun setup() {
         mockkStatic(KSClassDeclaration::toClassName)
         every { domain.toClassName() } returns ClassName("org.test", "StarShip")
+        every { domain.typeParameters } returns emptyList()
         val simpleName: KSName = mockk()
         every { simpleName.asString() } returns "StarShip"
         every { domain.simpleName } returns simpleName
@@ -154,6 +159,36 @@ class RootFunctionGeneratorTest : UnitSim() {
             every { domain.annotations } returns sequenceOf(generatedDslAnnotation(" "))
             expect { true }
             whenever { generator.generate(domain, builderConfig()).toString().contains("org.test.StarShipDslBuilder") }
+        }
+    }
+
+    @Test
+    fun `generate declares the type parameters of a generic domain`() = test {
+        given {
+            val bound: KSTypeReference = mockk()
+            val typeParameter: KSTypeParameter = mockk()
+            val parameterName: KSName = mockk()
+            every { parameterName.getShortName() } returns "T"
+            every { typeParameter.name } returns parameterName
+            every { typeParameter.variance } returns Variance.COVARIANT
+            every { typeParameter.bounds } returns sequenceOf(bound)
+            mockkStatic("com.squareup.kotlinpoet.ksp.KsTypesKt")
+            io.mockk.every { bound.toTypeName(any()) } returns ClassName("org.test", "StarShip", "Type")
+            every { domain.typeParameters } returns listOf(typeParameter)
+
+            expect {
+                """
+                public fun <T : org.test.StarShip.Type> starShip(block: org.test.StarShipDslBuilder<T>.() -> kotlin.Unit): org.test.StarShip<T> {
+                  val builder = org.test.StarShipDslBuilder<T>()
+                  builder.block()
+                  return builder.build()
+                }
+                """.trimIndent()
+            }
+            whenever {
+                generator.generate(domain, builderConfig()).toString().trim()
+                    .also { unmockkStatic("com.squareup.kotlinpoet.ksp.KsTypesKt") }
+            }
         }
     }
 
