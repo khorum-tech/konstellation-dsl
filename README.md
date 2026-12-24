@@ -258,7 +258,7 @@ We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) f
 
 ## Roadmap
 
-- [ ] Support for generic types
+- [x] Support for generic types
 - [ ] Fix logging issues
 
 ## License

@@ -67,6 +67,14 @@ class KPTypeSpecBuilder : DefaultKotlinPoetSpec() {
     }
 
     /**
+     * Add type variables to the list.
+     * @param typeVariables The type variables to be added, bounds included.
+     */
+    fun typeVariables(typeVariables: List<TypeVariableName>) {
+        this.typeVariables = typeVariables.toMutableList()
+    }
+
+    /**
      * Add properties to the list.
      * Available accessors:
      * - [KPPropertySpecBuilder.Group.items]

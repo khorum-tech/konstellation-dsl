@@ -7,9 +7,13 @@ import com.google.devtools.ksp.symbol.KSClassDeclaration
 import com.google.devtools.ksp.symbol.KSFunctionDeclaration
 import com.squareup.kotlinpoet.ClassName
 import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
+import com.squareup.kotlinpoet.TypeName
+import com.squareup.kotlinpoet.TypeVariableName
 import com.squareup.kotlinpoet.ksp.toClassName
 import com.squareup.kotlinpoet.ksp.toTypeName
 import org.khorum.oss.konstellation.dsl.utils.AnnotationLookup
+import org.khorum.oss.konstellation.dsl.utils.typeVariableNames
+import org.khorum.oss.konstellation.dsl.utils.withTypeArguments
 import java.io.File
 
 /**
@@ -25,8 +29,11 @@ import java.io.File
  * @property packageName The package name of the domain.
  * @property typeName The simple name of the domain class.
  * @property domainClassName The ClassName of the domain class.
+ * @property typeVariables The type parameters of the domain class, with their bounds. Empty when it has none.
+ * @property domainTypeName The domain class with its own type parameters applied, e.g. `Event<T>`.
  * @property builderName The name of the DSL builder class.
  * @property builderClassName The ClassName of the DSL builder class.
+ * @property builderTypeName The builder class with the domain's type parameters applied, e.g. `EventDslBuilder<T>`.
  * @property dslBuilderInterface The ClassName of the DSL builder interface.
  * @property parameterizedDslBuilder The parameterized type name for the DSL builder interface with the domain class.
  * @property fileClassName The ClassName for the DSL build file.
@@ -44,6 +51,8 @@ open class DomainConfig(
     val packageName = domain.packageName.asString()
     val typeName = domain.simpleName.asString()
     val domainClassName: ClassName = domain.toClassName()
+    val typeVariables: List<TypeVariableName> = domain.typeVariableNames()
+    val domainTypeName: TypeName = domainClassName.withTypeArguments(typeVariables)
 
     /**
      * The custom name override from `@GeneratedDsl(name = "...")`.
@@ -59,8 +68,9 @@ open class DomainConfig(
 
     val builderName = "${builderBaseName}$dslBuilderPostfix"
     val builderClassName = ClassName(packageName, builderName)
+    val builderTypeName: TypeName = builderClassName.withTypeArguments(typeVariables)
     val dslBuilderInterface = ClassName(builderConfig.dslBuilderClasspath, dslBuilderPostfix)
-    val parameterizedDslBuilder = dslBuilderInterface.parameterizedBy(domainClassName)
+    val parameterizedDslBuilder = dslBuilderInterface.parameterizedBy(domainTypeName)
 
     open val fileClassName = ClassName(packageName, "${builderBaseName}$dslBuildFilePostfix")
     val dependencies = Dependencies(aggregating = false, sources = listOfNotNull(domain.containingFile).toTypedArray())

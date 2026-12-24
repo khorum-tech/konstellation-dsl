@@ -1,18 +1,19 @@
 package org.khorum.oss.konstellation.dsl.schema
 
 import com.squareup.kotlinpoet.TypeName
-import com.squareup.kotlinpoet.ClassName
 import com.squareup.kotlinpoet.FunSpec
 import org.khorum.oss.konstellation.dsl.builder.kotlinPoet
 import org.khorum.oss.konstellation.dsl.domain.PropertyAnnotationMetadata
 
 /**
  * Schema for a property that uses a builder pattern in the DSL.
+ *
+ * @param nestedBuilderTypeName The builder of the property's type, with its type arguments when that type is generic.
  */
 class BuilderPropSchema(
     override val propName: String,
     originalPropertyType: TypeName,
-    private val nestedBuilderClassName: ClassName,
+    private val nestedBuilderTypeName: TypeName,
     override val nullableAssignment: Boolean = true,
     kdoc: String? = null,
     override val annotationMetadata: PropertyAnnotationMetadata = PropertyAnnotationMetadata()
@@ -29,12 +30,12 @@ class BuilderPropSchema(
                 if (combinedKdoc.isNotBlank()) kdoc(combinedKdoc)
                 param {
                     lambdaType {
-                        receiver = nestedBuilderClassName
+                        receiver = nestedBuilderTypeName
                     }
                 }
 
                 statements {
-                    addLine("val builder = %T()", nestedBuilderClassName)
+                    addLine("val builder = %T()", nestedBuilderTypeName)
                     addLine("builder.block()")
                     addLine("this.%N = builder.build()", propName)
                 }

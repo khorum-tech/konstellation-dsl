@@ -7,6 +7,8 @@ import org.khorum.oss.konstellation.dsl.builder.kotlinPoet
 import org.khorum.oss.konstellation.dsl.domain.BuilderConfig
 import org.khorum.oss.konstellation.dsl.domain.DslNaming
 import org.khorum.oss.konstellation.dsl.utils.cleanDocString
+import org.khorum.oss.konstellation.dsl.utils.typeVariableNames
+import org.khorum.oss.konstellation.dsl.utils.withTypeArguments
 
 /**
  * Interface for generating the root DSL function.
@@ -30,24 +32,27 @@ class DefaultRootFunctionGenerator : RootFunctionGenerator {
         customName: String?
     ): FunSpec = kotlinPoet {
         function {
-            val domainClassName = domain.toClassName()
-            val domainBuilderClassName = DslNaming.builderClassName(domain)
+            val domainTypeVariables = domain.typeVariableNames()
+            val domainTypeName = domain.toClassName().withTypeArguments(domainTypeVariables)
+            val domainBuilderTypeName = DslNaming.builderClassName(domain).withTypeArguments(domainTypeVariables)
             funName = customName ?: domain.simpleName.asString().let { n ->
                 n.first().lowercase() + n.substring(1)
             }
+
+            typeVariables(domainTypeVariables)
 
             cleanDocString(domain.docString)?.let { kdoc(it) }
 
             param {
                 lambdaType {
-                    receiver = domainBuilderClassName
+                    receiver = domainBuilderTypeName
                 }
             }
 
-            returns = domainClassName
+            returns = domainTypeName
 
             statements {
-                addLine("val builder = %T()", domainBuilderClassName)
+                addLine("val builder = %T()", domainBuilderTypeName)
                 addLine("builder.block()")
                 addLine("return builder.build()")
             }

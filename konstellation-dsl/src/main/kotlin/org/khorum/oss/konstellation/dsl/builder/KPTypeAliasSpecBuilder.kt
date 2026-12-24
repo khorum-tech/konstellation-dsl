@@ -49,6 +49,15 @@ class KPTypeAliasSpecBuilder {
     }
 
     /**
+     * Adds type variables to the type alias. Kotlin does not allow bounds on them.
+     *
+     * @param typeVariables The [TypeVariableName] list to be added to the type alias.
+     */
+    fun typeVariables(typeVariables: List<TypeVariableName>) {
+        this.typeVariables = typeVariables.toMutableList()
+    }
+
+    /**
      * Sets the KDoc comment for the type alias.
      */
     fun kdoc(doc: String) {

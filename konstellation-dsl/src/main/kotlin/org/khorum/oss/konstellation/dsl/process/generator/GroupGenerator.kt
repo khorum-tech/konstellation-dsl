@@ -1,6 +1,5 @@
 package org.khorum.oss.konstellation.dsl.process.generator
 
-import com.squareup.kotlinpoet.ClassName
 import com.squareup.kotlinpoet.TypeName
 import com.squareup.kotlinpoet.TypeVariableName
 import org.khorum.oss.konstellation.dsl.builder.AnnotationDecorator
@@ -32,8 +31,8 @@ abstract class GroupGenerator(
         val namespace: Namespace,
         val annotationName: String,
         val templates: Templates,
-        val propertyTypeAssigner: (typeVariable: TypeName?, domainClassName: ClassName) -> TypeName,
-        val builtTypeAssigner: (typeVariable: TypeName?, domainClassName: ClassName) -> TypeName,
+        val propertyTypeAssigner: (typeVariable: TypeName?, domainTypeName: TypeName) -> TypeName,
+        val builtTypeAssigner: (typeVariable: TypeName?, domainTypeName: TypeName) -> TypeName,
     )
 
     /**
@@ -42,7 +41,8 @@ abstract class GroupGenerator(
      *
      * @property checkName The name used to check if the group is applicable.
      * @property typeName The name of the type for the DSL group.
-     * @property typeVariable An optional type variable for the DSL group.
+     * @property typeVariable An optional type variable for the DSL group. It is renamed when the domain
+     * class is generic, see [mapKeyVariable].
      */
     class Namespace(
         val checkName: String,
@@ -99,15 +99,17 @@ abstract class GroupGenerator(
 
         if (!isGroup) return@with
 
-        val domainClassName = domainConfig.domainClassName
+        val domainTypeName = domainConfig.domainTypeName
 
         nested {
-            val typeVariable = config.namespace.typeVariable?.let { TypeVariableName(it) }
+            val typeVariable = config.namespace.typeVariable?.let {
+                mapKeyVariable(domainConfig.typeVariables, default = it)
+            }
             addType {
                 name = config.namespace.typeName
-                typeVariable?.let {
-                    typeVariables(it)
-                }
+                // The group is a nested class, not an inner one, so it can't see the builder's own
+                // type parameters and has to declare them again.
+                typeVariables(listOfNotNull(typeVariable) + domainConfig.typeVariables)
                 effectiveClassDoc?.let { kdoc(it) }
                 annotations {
                     annotationDecorator
@@ -118,21 +120,21 @@ abstract class GroupGenerator(
                     add {
                         protected()
                         name = "items"
-                        type(config.propertyTypeAssigner(typeVariable, domainClassName))
+                        type(config.propertyTypeAssigner(typeVariable, domainTypeName))
                         initializer(config.templates.prop)
                     }
                 }
                 functions {
                     add {
                         funName = "items"
-                        returns = config.builtTypeAssigner(typeVariable, domainClassName)
+                        returns = config.builtTypeAssigner(typeVariable, domainTypeName)
                         statements {
                             addLine(config.templates.itemsReturn)
                         }
                     }
 
                     add {
-                        val simpleName = domainClassName.simpleName
+                        val simpleName = domainConfig.domainClassName.simpleName
                         funName = simpleName.first().lowercase() + simpleName.substring(1)
 
                         typeVariable?.let {
@@ -144,16 +146,38 @@ abstract class GroupGenerator(
 
                         param {
                             lambdaType {
-                                receiver = domainConfig.builderClassName
+                                receiver = domainConfig.builderTypeName
                             }
                         }
                         statements {
-                            addLine(config.templates.builderAdd, domainConfig.builderClassName)
+                            addLine(config.templates.builderAdd, domainConfig.builderTypeName)
                         }
                     }
                 }
             }
         }
     }
-}
 
+    companion object {
+        private const val MAP_KEY_NAME = "K"
+
+        /**
+         * The type variable for the keys of a map group.
+         *
+         * A class without type parameters keeps [default]. A generic class gets `K`, or the first free
+         * `K2`, `K3`... when it already has a type parameter with that name.
+         */
+        internal fun mapKeyVariable(
+            domainTypeVariables: List<TypeVariableName>,
+            default: String = MAP_KEY_NAME
+        ): TypeVariableName {
+            if (domainTypeVariables.isEmpty()) return TypeVariableName(default)
+
+            val taken = domainTypeVariables.map { it.name }.toSet()
+            val name = generateSequence(1) { it + 1 }
+                .map { if (it == 1) MAP_KEY_NAME else "$MAP_KEY_NAME$it" }
+                .first { it !in taken }
+            return TypeVariableName(name)
+        }
+    }
+}

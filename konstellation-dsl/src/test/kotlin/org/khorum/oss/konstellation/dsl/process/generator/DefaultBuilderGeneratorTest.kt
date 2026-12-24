@@ -107,6 +107,7 @@ class DefaultBuilderGeneratorTest : UnitSim() {
         ): KSClassDeclaration {
             val domain: KSClassDeclaration = mockk()
             every { domain.toClassName() } returns ClassName("org.test", "StarShip")
+            every { domain.typeParameters } returns emptyList()
             every { domain.packageName } returns mockKSName("org.test")
             every { domain.simpleName } returns mockKSName("StarShip")
             every { domain.containingFile } returns mockk<KSFile>()
@@ -741,6 +742,7 @@ class DefaultBuilderGeneratorTest : UnitSim() {
             // Build a domain with DslDescription annotation
             val domain: KSClassDeclaration = mockk()
             io.mockk.every { domain.toClassName() } returns ClassName("org.test", "StarShip")
+            io.mockk.every { domain.typeParameters } returns emptyList()
             io.mockk.every { domain.packageName } returns mockKSName("org.test")
             io.mockk.every { domain.simpleName } returns mockKSName("StarShip")
             io.mockk.every { domain.containingFile } returns mockk<KSFile>()
@@ -1017,6 +1019,7 @@ class DefaultBuilderGeneratorTest : UnitSim() {
 
             val domain: KSClassDeclaration = mockk()
             io.mockk.every { domain.toClassName() } returns ClassName("org.test", "StarShip")
+            io.mockk.every { domain.typeParameters } returns emptyList()
             io.mockk.every { domain.packageName } returns mockKSName("org.test")
             io.mockk.every { domain.simpleName } returns mockKSName("StarShip")
             io.mockk.every { domain.containingFile } returns mockk<KSFile>()
@@ -1049,6 +1052,7 @@ class DefaultBuilderGeneratorTest : UnitSim() {
 
             val domain: KSClassDeclaration = mockk()
             io.mockk.every { domain.toClassName() } returns ClassName("org.test", "StarShip")
+            io.mockk.every { domain.typeParameters } returns emptyList()
             io.mockk.every { domain.packageName } returns mockKSName("org.test")
             io.mockk.every { domain.simpleName } returns mockKSName("StarShip")
             io.mockk.every { domain.containingFile } returns mockk<KSFile>()
@@ -1117,6 +1121,7 @@ class DefaultBuilderGeneratorTest : UnitSim() {
             // Build a domain with the function in declarations
             val domain: KSClassDeclaration = mockk()
             io.mockk.every { domain.toClassName() } returns ClassName("org.test", "StarShip")
+            io.mockk.every { domain.typeParameters } returns emptyList()
             io.mockk.every { domain.packageName } returns mockKSName("org.test")
             io.mockk.every { domain.simpleName } returns mockKSName("StarShip")
             io.mockk.every { domain.containingFile } returns mockk<KSFile>()
@@ -1172,6 +1177,7 @@ class DefaultBuilderGeneratorTest : UnitSim() {
 
             val domain: KSClassDeclaration = mockk()
             io.mockk.every { domain.toClassName() } returns ClassName("org.test", "StarShip")
+            io.mockk.every { domain.typeParameters } returns emptyList()
             io.mockk.every { domain.packageName } returns mockKSName("org.test")
             io.mockk.every { domain.simpleName } returns mockKSName("StarShip")
             io.mockk.every { domain.containingFile } returns mockk<KSFile>()
@@ -1254,6 +1260,7 @@ class DefaultBuilderGeneratorTest : UnitSim() {
 
             val domain: KSClassDeclaration = mockk()
             io.mockk.every { domain.toClassName() } returns ClassName("org.test", "StarShip")
+            io.mockk.every { domain.typeParameters } returns emptyList()
             io.mockk.every { domain.packageName } returns mockKSName("org.test")
             io.mockk.every { domain.simpleName } returns mockKSName("StarShip")
             io.mockk.every { domain.containingFile } returns mockk<KSFile>()
@@ -1314,6 +1321,7 @@ class DefaultBuilderGeneratorTest : UnitSim() {
 
             val domain: KSClassDeclaration = mockk()
             io.mockk.every { domain.toClassName() } returns ClassName("org.test", "StarShip")
+            io.mockk.every { domain.typeParameters } returns emptyList()
             io.mockk.every { domain.packageName } returns mockKSName("org.test")
             io.mockk.every { domain.simpleName } returns mockKSName("StarShip")
             io.mockk.every { domain.containingFile } returns mockk<KSFile>()
@@ -1358,6 +1366,7 @@ class DefaultBuilderGeneratorTest : UnitSim() {
 
             val domain: KSClassDeclaration = mockk()
             io.mockk.every { domain.toClassName() } returns ClassName("org.test", "StarShip")
+            io.mockk.every { domain.typeParameters } returns emptyList()
             io.mockk.every { domain.packageName } returns mockKSName("org.test")
             io.mockk.every { domain.simpleName } returns mockKSName("StarShip")
             io.mockk.every { domain.containingFile } returns mockk<KSFile>()
@@ -1403,6 +1412,7 @@ class DefaultBuilderGeneratorTest : UnitSim() {
 
             val domain: KSClassDeclaration = mockk()
             io.mockk.every { domain.toClassName() } returns ClassName("org.test", "StarShip")
+            io.mockk.every { domain.typeParameters } returns emptyList()
             io.mockk.every { domain.packageName } returns mockKSName("org.test")
             io.mockk.every { domain.simpleName } returns mockKSName("StarShip")
             io.mockk.every { domain.containingFile } returns mockk<KSFile>()
@@ -1452,6 +1462,7 @@ class DefaultBuilderGeneratorTest : UnitSim() {
 
             val domain: KSClassDeclaration = mockk()
             io.mockk.every { domain.toClassName() } returns ClassName("org.test", "StarShip")
+            io.mockk.every { domain.typeParameters } returns emptyList()
             io.mockk.every { domain.packageName } returns mockKSName("org.test")
             io.mockk.every { domain.simpleName } returns mockKSName("StarShip")
             io.mockk.every { domain.containingFile } returns mockk<KSFile>()
@@ -1505,6 +1516,7 @@ class DefaultBuilderGeneratorTest : UnitSim() {
 
             val domain: KSClassDeclaration = mockk()
             io.mockk.every { domain.toClassName() } returns ClassName("org.test", "StarShip")
+            io.mockk.every { domain.typeParameters } returns emptyList()
             io.mockk.every { domain.packageName } returns mockKSName("org.test")
             io.mockk.every { domain.simpleName } returns mockKSName("StarShip")
             io.mockk.every { domain.containingFile } returns mockk<KSFile>()
@@ -1558,6 +1570,7 @@ class DefaultBuilderGeneratorTest : UnitSim() {
 
             val domain: KSClassDeclaration = mockk()
             io.mockk.every { domain.toClassName() } returns ClassName("org.test", "StarShip")
+            io.mockk.every { domain.typeParameters } returns emptyList()
             io.mockk.every { domain.packageName } returns mockKSName("org.test")
             io.mockk.every { domain.simpleName } returns mockKSName("StarShip")
             io.mockk.every { domain.containingFile } returns mockk<KSFile>()
@@ -1618,6 +1631,7 @@ class DefaultBuilderGeneratorTest : UnitSim() {
 
             val domain: KSClassDeclaration = mockk()
             io.mockk.every { domain.toClassName() } returns ClassName("org.test", "StarShip")
+            io.mockk.every { domain.typeParameters } returns emptyList()
             io.mockk.every { domain.packageName } returns mockKSName("org.test")
             io.mockk.every { domain.simpleName } returns mockKSName("StarShip")
             io.mockk.every { domain.containingFile } returns mockk<KSFile>()

@@ -7,6 +7,7 @@ import com.squareup.kotlinpoet.KModifier
 import com.squareup.kotlinpoet.ParameterSpec
 import com.squareup.kotlinpoet.PropertySpec
 import com.squareup.kotlinpoet.TypeName
+import com.squareup.kotlinpoet.TypeVariableName
 
 /**
  * A DSL builder for creating KotlinPoet [FunSpec] objects.
@@ -31,6 +32,7 @@ class KPFunSpecBuilder : ParamSpecEnabled {
     private var annotations: List<ClassName> = mutableListOf()
     private var annotationSpecs: MutableList<AnnotationSpec> = mutableListOf()
     private var overridden: Boolean = false
+    private var typeVariables: List<TypeVariableName> = emptyList()
     private var statements: MutableList<KPStatement> = mutableListOf()
     override var params: MutableList<ParameterSpec> = mutableListOf()
 
@@ -40,6 +42,15 @@ class KPFunSpecBuilder : ParamSpecEnabled {
      */
     fun override(on: Boolean = true) {
         overridden = on
+    }
+
+    /**
+     * Sets the type parameters declared by the function, e.g. `fun <T : Bound> name()`.
+     *
+     * @param typeVariables The type variables to declare, bounds included.
+     */
+    fun typeVariables(typeVariables: List<TypeVariableName>) {
+        this.typeVariables = typeVariables
     }
 
     /**
@@ -92,6 +103,8 @@ class KPFunSpecBuilder : ParamSpecEnabled {
     fun build(): FunSpec {
         val name = requireNotNull(funName) { "Fun - funName must be set" }
         var spec = FunSpec.builder(name)
+
+        if (typeVariables.isNotEmpty()) spec = spec.addTypeVariables(typeVariables)
 
         for (param in params) {
             spec = spec.addParameter(param)

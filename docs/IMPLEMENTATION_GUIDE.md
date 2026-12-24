@@ -412,6 +412,10 @@ When generating accessors for a property, the processor should follow this logic
 Is property annotated with @TransientDsl?
   └─ YES → skip entirely, use default value in build()
 
+Is property a constructor parameter?
+  └─ NO  → skip entirely, the class sets it itself
+           (kept when a secondary constructor takes every property)
+
 Is property a List type?
   └─ YES → use @ListDsl if present (withVararg, withProvider, constraints)
            otherwise generate default list accessors

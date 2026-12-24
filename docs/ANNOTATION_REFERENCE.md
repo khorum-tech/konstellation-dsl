@@ -39,6 +39,39 @@ val config = databaseConfig {
 }
 ```
 
+**Which properties reach the builder:** the ones the class's constructor takes. A property that is only declared in the class body, computed, or inherited with its own value stays out, and the class sets it itself.
+
+```kotlin
+@GeneratedDsl
+class StringInput(
+    override val description: String,
+    override val required: Boolean
+) : Input {
+    override val type: Input.Type = Input.Type.STRING // not in StringInputDslBuilder
+}
+```
+
+**Generic classes:** the builder, its `Group` and `MapGroup`, the scope aliases, and the root function declare the same type parameters and bounds as the class.
+
+```kotlin
+@RootDsl
+@GeneratedDsl
+class RepositoryDispatch<T : RepositoryDispatch.Type>(
+    val types: List<T>? = null
+) {
+    interface Type
+}
+
+// Generated:
+class RepositoryDispatchDslBuilder<T : RepositoryDispatch.Type> : DslBuilder<RepositoryDispatch<T>>
+fun <T : RepositoryDispatch.Type> repositoryDispatch(block: RepositoryDispatchDslBuilder<T>.() -> Unit): RepositoryDispatch<T>
+
+// Usage, T is inferred:
+val dispatch = repositoryDispatch { types(ReleaseType.PUBLISHED) }
+```
+
+A property whose type is a generic DSL class uses the type argument it declares. For a star projection (`RepositoryDispatch<*>`) the builder uses the parameter's bound. When there is no single bound to use, such as `T : Comparable<T>`, the property stays a plain one without a nested builder.
+
 ---
 
 ## `@RootDsl` (property-level)
