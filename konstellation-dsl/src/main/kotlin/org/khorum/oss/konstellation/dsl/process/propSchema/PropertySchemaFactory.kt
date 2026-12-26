@@ -17,6 +17,7 @@ import com.squareup.kotlinpoet.ParameterizedTypeName
 import com.google.devtools.ksp.symbol.KSClassDeclaration
 import org.khorum.oss.konstellation.dsl.domain.DefaultDomainProperty
 import org.khorum.oss.konstellation.dsl.domain.DomainProperty
+import org.khorum.oss.konstellation.dsl.domain.DslNaming
 import org.khorum.oss.konstellation.dsl.schema.BooleanPropSchema
 import org.khorum.oss.konstellation.dsl.schema.BuilderPropSchema
 import org.khorum.oss.konstellation.dsl.schema.DefaultPropSchema
@@ -204,8 +205,8 @@ abstract class AbstractPropertySchemaFactory<T : PropertySchemaFactoryAdapter, P
         adapter: T,
     ): BuilderPropSchema {
         val propertyNonNullableClassName = adapter.propertyNonNullableClassName!!
-        val nestedBuilderName = propertyNonNullableClassName.simpleName + "DslBuilder"
-        val nestedBuilderClassName = ClassName(propertyNonNullableClassName.packageName, nestedBuilderName)
+        val nestedBuilderClassName =
+            DslNaming.builderClassName(propertyNonNullableClassName, adapter.propertyClassDeclaration)
         logger.debug("nestedBuilder: $nestedBuilderClassName", tier = 5)
         val kdoc = builderDoc(nestedBuilderClassName, adapter.propertyClassDeclaration)
         
@@ -231,7 +232,8 @@ abstract class AbstractPropertySchemaFactory<T : PropertySchemaFactoryAdapter, P
             adapter.defaultValue,
             adapter.groupElementBuilderTypeArguments,
             adapter.groupElementTypeName ?: groupElementClassName,
-            adapter.withVararg
+            adapter.withVararg,
+            DslNaming.builderClassName(groupElementClassName, adapter.groupElementClassDeclaration)
         )
     }
 
@@ -245,7 +247,8 @@ abstract class AbstractPropertySchemaFactory<T : PropertySchemaFactoryAdapter, P
             adapter.hasNullableAssignment,
             adapter.annotationMetadata,
             adapter.defaultValue,
-            adapter.mapValueBuilderTypeArguments
+            adapter.mapValueBuilderTypeArguments,
+            adapter.mapValueClassDeclaration?.let { DslNaming.builderClassName(it) }
         )
     }
 

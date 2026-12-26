@@ -382,6 +382,7 @@ class ParameterFactoryTest : UnitSim() {
             io.mockk.every { classDecl.getAllProperties() } returns sequenceOf(propDecl)
             io.mockk.every { classDecl.declarations } returns emptySequence()
             io.mockk.every { classDecl.docString } returns ""
+            io.mockk.every { classDecl.annotations } returns emptySequence()
 
             val adapter = TestParamFactoryAdaptor(
                 actualPropTypeName = Example::class.asTypeName(),
@@ -406,6 +407,7 @@ class ParameterFactoryTest : UnitSim() {
             io.mockk.every { classDecl.getAllProperties() } returns emptySequence()
             io.mockk.every { classDecl.declarations } returns emptySequence()
             io.mockk.every { classDecl.docString } returns ""
+            io.mockk.every { classDecl.annotations } returns emptySequence()
 
             val adapter = TestParamFactoryAdaptor(
                 actualPropTypeName = Example::class.asTypeName(),

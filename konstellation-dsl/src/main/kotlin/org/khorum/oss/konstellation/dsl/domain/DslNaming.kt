@@ -8,8 +8,9 @@ import org.khorum.oss.konstellation.metaDsl.annotation.GeneratedDsl
 /**
  * Single place that decides what a domain's generated builder is called.
  *
- * Both the builder writer ([DomainConfig]) and the root accessor generator use this, so a custom
- * name from `@GeneratedDsl(name = "...")` produces a builder and a root function that agree.
+ * The builder writer ([DomainConfig]), the root accessor generator and the properties that use a
+ * nested builder all go through this, so they agree on a custom name from
+ * `@GeneratedDsl(name = "...")`.
  */
 object DslNaming {
     const val BUILDER_POSTFIX: String = "DslBuilder"
@@ -35,4 +36,13 @@ object DslNaming {
      */
     fun builderClassName(domain: KSClassDeclaration, postfix: String = BUILDER_POSTFIX): ClassName =
         ClassName(domain.packageName.asString(), builderBaseName(domain) + postfix)
+
+    /**
+     * The generated builder's class name for the class [domainClassName]. Without a [domain] to read
+     * a custom name from, this is the default name.
+     */
+    fun builderClassName(domainClassName: ClassName, domain: KSClassDeclaration? = null): ClassName {
+        val baseName = domain?.let { customName(it) } ?: domainClassName.simpleName
+        return ClassName(domainClassName.packageName, baseName + BUILDER_POSTFIX)
+    }
 }

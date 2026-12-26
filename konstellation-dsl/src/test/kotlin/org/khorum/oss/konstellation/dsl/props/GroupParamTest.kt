@@ -93,6 +93,25 @@ class GroupParamTest : UnitSim() {
     }
 
     @Test
+    fun `accessors - block function uses the given builder class`() = test {
+        given {
+            val param = GroupPropSchema(
+                "test", propTypeName, groupBuilderName, builderClassName = ClassName("test", "RenamedDslBuilder")
+            )
+
+            expect {
+                """
+                    |public fun test(block: test.RenamedDslBuilder.Group.() -> kotlin.Unit) {
+                    |  this.test = test.RenamedDslBuilder.Group().apply(block).items()
+                    |}
+                """.trimMargin()
+            }
+
+            whenever { param.accessors().first().toString().trimIndent() }
+        }
+    }
+
+    @Test
     fun `isCollection returns true`() = test {
         given {
             val param = GroupPropSchema("test", propTypeName, groupBuilderName)

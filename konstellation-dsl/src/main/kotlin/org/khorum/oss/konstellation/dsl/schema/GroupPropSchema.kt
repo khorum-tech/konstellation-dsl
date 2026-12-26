@@ -7,6 +7,7 @@ import com.squareup.kotlinpoet.TypeName
 import org.khorum.oss.konstellation.dsl.builder.kotlinPoet
 import org.khorum.oss.konstellation.dsl.builder.kpListOf
 import org.khorum.oss.konstellation.dsl.domain.DefaultPropertyValue
+import org.khorum.oss.konstellation.dsl.domain.DslNaming
 import org.khorum.oss.konstellation.dsl.domain.PropertyAnnotationMetadata
 import org.khorum.oss.konstellation.dsl.utils.withTypeArguments
 
@@ -17,6 +18,7 @@ import org.khorum.oss.konstellation.dsl.utils.withTypeArguments
  * @param builderTypeArguments The type arguments for the items' builder, when their class is generic.
  * @param builtTypeName The type of the items as the property declares it, type arguments included.
  * @param withVararg Whether to generate a vararg function that takes already-built items (default: true).
+ * @param builderClassName The generated builder of the items. Differs from the default for a custom name.
  */
 @Suppress("LongParameterList")
 class GroupPropSchema(
@@ -28,7 +30,8 @@ class GroupPropSchema(
     override val defaultValue: DefaultPropertyValue? = null,
     private val builderTypeArguments: List<TypeName> = emptyList(),
     private val builtTypeName: TypeName = builtClassName,
-    val withVararg: Boolean = true
+    val withVararg: Boolean = true,
+    private val builderClassName: ClassName = DslNaming.builderClassName(builtClassName)
 ) : DslPropSchema {
     override val propTypeName: TypeName = originalPropertyType
     override val iterableType: DslPropSchema.IterableType = DslPropSchema.IterableType.COLLECTION
@@ -46,10 +49,7 @@ class GroupPropSchema(
     }
 
     override fun accessors(): List<FunSpec> = kotlinPoet {
-        val receiverName = builtClassName.nestedClass(
-            extensionName = "DslBuilder",
-            nestedClassName = "Group"
-        ).withTypeArguments(builderTypeArguments)
+        val receiverName = builderClassName.nestedClass("Group").withTypeArguments(builderTypeArguments)
         val desc = annotationMetadata.effectiveDescription
 
         functions {

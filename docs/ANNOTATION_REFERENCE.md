@@ -12,7 +12,7 @@ The core entry point. Marks a data class for DSL builder generation.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `name` | `String` | `""` | Override the builder class name |
+| `name` | `String` | `""` | Override the builder class name, also where other classes use this one as a nested builder |
 | `debug` | `Boolean` | `false` | Emit debug logging during KSP processing |
 | `isRoot` | `Boolean` | `false` | *Deprecated.* Use `@RootDsl` instead |
 | `withListGroup` | `MapGroupType` | `NONE` | *Deprecated.* Use `@ListDsl` instead |
