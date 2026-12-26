@@ -290,6 +290,39 @@ val objectives: List<String>? = null
 val raw: List<Int>? = null
 ```
 
+**Lists of `@GeneratedDsl` items:**
+
+When the items have their own generated builder, the block builds them in place. Items that are already built go in as varargs, or through `add` inside the block:
+
+```kotlin
+@RootDsl
+@GeneratedDsl
+data class Element(val name: String)
+
+@RootDsl
+@GeneratedDsl
+data class Item(@ListDsl val elements: List<Element>)
+
+// Generated accessors:
+fun elements(block: ElementDslBuilder.Group.() -> Unit) { ... }  // always generated
+fun elements(vararg items: Element) { ... }                      // withVararg = true
+
+val element = element { name = "first" }
+
+item { elements { element { name = "second" } } }
+item { elements(element) }
+item {
+    elements {
+        add(element)
+        element { name = "second" }
+    }
+}
+```
+
+- Each call to `elements` replaces the list. To mix built items with new ones, use `add` in one block.
+- `withProvider = false` does not remove the block function for these lists.
+- For a star-projected item type such as `List<Event<*>>`, `add` only takes items typed with the type parameter's bound. The vararg function takes any of them.
+
 ---
 
 ## `@MapDsl` (property-level)

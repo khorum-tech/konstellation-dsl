@@ -230,7 +230,8 @@ abstract class AbstractPropertySchemaFactory<T : PropertySchemaFactoryAdapter, P
             adapter.annotationMetadata,
             adapter.defaultValue,
             adapter.groupElementBuilderTypeArguments,
-            adapter.groupElementTypeName ?: groupElementClassName
+            adapter.groupElementTypeName ?: groupElementClassName,
+            adapter.withVararg
         )
     }
 

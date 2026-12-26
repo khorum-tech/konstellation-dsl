@@ -3,6 +3,7 @@ package org.khorum.oss.konstellation.dsl.process.generator
 import com.squareup.kotlinpoet.TypeName
 import com.squareup.kotlinpoet.TypeVariableName
 import org.khorum.oss.konstellation.dsl.builder.AnnotationDecorator
+import org.khorum.oss.konstellation.dsl.builder.KPFunSpecBuilder
 import org.khorum.oss.konstellation.dsl.builder.KPTypeSpecBuilder
 import org.khorum.oss.konstellation.dsl.domain.DomainConfig
 import org.khorum.oss.konstellation.dsl.utils.AnnotationLookup
@@ -57,11 +58,14 @@ abstract class GroupGenerator(
      * @property prop The property template for the DSL group.
      * @property itemsReturn The return statement for the items function in the DSL group.
      * @property builderAdd The statement for adding an item to the DSL group builder.
+     * @property builtAdd The statement for adding an already-built `item` to the DSL group, or null when
+     * the group has no `add` function.
      */
     class Templates(
         val prop: String,
         val itemsReturn: String,
-        val builderAdd: String
+        val builderAdd: String,
+        val builtAdd: String? = null
     )
 
     /**
@@ -153,7 +157,23 @@ abstract class GroupGenerator(
                             addLine(config.templates.builderAdd, domainConfig.builderTypeName)
                         }
                     }
+
+                    config.templates.builtAdd?.let { addBuiltItemFunction(it, domainTypeName) }
                 }
+            }
+        }
+    }
+
+    /** Adds the `add(item)` function, which puts an already-built item in the group. */
+    private fun KPFunSpecBuilder.Group.addBuiltItemFunction(statement: String, domainTypeName: TypeName) {
+        add {
+            funName = "add"
+            param {
+                name = "item"
+                type(domainTypeName, nullable = false)
+            }
+            statements {
+                addLine(statement)
             }
         }
     }

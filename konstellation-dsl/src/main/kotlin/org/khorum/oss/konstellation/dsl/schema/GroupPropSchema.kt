@@ -16,6 +16,7 @@ import org.khorum.oss.konstellation.dsl.utils.withTypeArguments
  * @param builtClassName The class of the items.
  * @param builderTypeArguments The type arguments for the items' builder, when their class is generic.
  * @param builtTypeName The type of the items as the property declares it, type arguments included.
+ * @param withVararg Whether to generate a vararg function that takes already-built items (default: true).
  */
 @Suppress("LongParameterList")
 class GroupPropSchema(
@@ -26,7 +27,8 @@ class GroupPropSchema(
     override val annotationMetadata: PropertyAnnotationMetadata = PropertyAnnotationMetadata(),
     override val defaultValue: DefaultPropertyValue? = null,
     private val builderTypeArguments: List<TypeName> = emptyList(),
-    private val builtTypeName: TypeName = builtClassName
+    private val builtTypeName: TypeName = builtClassName,
+    val withVararg: Boolean = true
 ) : DslPropSchema {
     override val propTypeName: TypeName = originalPropertyType
     override val iterableType: DslPropSchema.IterableType = DslPropSchema.IterableType.COLLECTION
@@ -51,6 +53,7 @@ class GroupPropSchema(
         val desc = annotationMetadata.effectiveDescription
 
         functions {
+            // Block function: passengers(block: PassengerDslBuilder.Group.() -> Unit)
             add {
                 funName = functionName
                 desc?.let { kdoc(it) }
@@ -61,6 +64,20 @@ class GroupPropSchema(
                 }
                 statements {
                     addLine("this.%N = $receiverName().apply(block).items()", propName)
+                }
+            }
+
+            // Vararg function: passengers(vararg items: Passenger)
+            if (withVararg) {
+                add {
+                    funName = functionName
+                    desc?.let { kdoc(it) }
+                    varargParam {
+                        type(builtTypeName, nullable = false)
+                    }
+                    statements {
+                        addLine("this.%N = items.toList()", propName)
+                    }
                 }
             }
         }

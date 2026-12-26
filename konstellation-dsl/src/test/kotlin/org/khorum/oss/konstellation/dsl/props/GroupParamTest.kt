@@ -3,6 +3,7 @@ package org.khorum.oss.konstellation.dsl.props
 import com.squareup.kotlinpoet.ClassName
 import com.squareup.kotlinpoet.LIST
 import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
+import com.squareup.kotlinpoet.STRING
 import com.squareup.kotlinpoet.TypeName
 import com.squareup.kotlinpoet.asTypeName
 import org.khorum.oss.geordi.UnitSim
@@ -45,6 +46,49 @@ class GroupParamTest : UnitSim() {
             }
 
             whenever { param.accessors().first().toString().trimIndent() }
+        }
+    }
+
+    @Test
+    fun `accessors - vararg function takes built items`() = test {
+        given {
+            val param = GroupPropSchema("test", propTypeName, groupBuilderName)
+
+            expect {
+                """
+                    |public fun test(vararg items: test.TestObj) {
+                    |  this.test = items.toList()
+                    |}
+                """.trimMargin()
+            }
+
+            whenever { param.accessors()[1].toString().trimIndent() }
+        }
+    }
+
+    @Test
+    fun `accessors - vararg function keeps the type arguments of generic items`() = test {
+        given {
+            val itemType = groupBuilderName.parameterizedBy(STRING)
+            val param = GroupPropSchema(
+                "test", LIST.parameterizedBy(itemType), groupBuilderName,
+                builderTypeArguments = listOf(STRING), builtTypeName = itemType
+            )
+
+            expect { true }
+            whenever {
+                param.accessors()[1].toString().contains("vararg items: test.TestObj<kotlin.String>")
+            }
+        }
+    }
+
+    @Test
+    fun `accessors - withVararg false leaves only the block function`() = test {
+        given {
+            val param = GroupPropSchema("test", propTypeName, groupBuilderName, withVararg = false)
+
+            expect { listOf("block") }
+            whenever { param.accessors().map { it.parameters.single().name } }
         }
     }
 
