@@ -332,14 +332,14 @@ class DslPropSchemaBranchTest : UnitSim() {
     // --- GroupPropSchema branches ---
 
     @Test
-    fun `GroupPropSchema accessors returns one function`() = test {
+    fun `GroupPropSchema accessors returns the block and the vararg function`() = test {
         given {
             val param = GroupPropSchema(
                 "items",
                 com.squareup.kotlinpoet.ClassName("test", "Item"),
                 com.squareup.kotlinpoet.ClassName("test", "Item"),
             )
-            expect { 1 }
+            expect { 2 }
             whenever { param.accessors().size }
         }
     }

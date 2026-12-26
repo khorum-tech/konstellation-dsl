@@ -1,6 +1,7 @@
 package org.khorum.oss.konstellation.generatetest
 
 import org.khorum.oss.geordi.UnitSim
+import org.khorum.oss.konstellation.generatetest.nested.ShieldEmitter
 import org.junit.jupiter.api.Test
 
 /**
@@ -66,6 +67,53 @@ class GeneratedDslNameTest : UnitSim() {
                 builder.frequency = 100.0
                 builder.strength = 50
                 builder.build()
+            }
+        }
+    }
+
+    @Test
+    fun `GeneratedDsl name - a class that uses the renamed one builds it with the renamed builder`() = test {
+        given {
+            expect {
+                ShieldGrid(
+                    primary = ShieldConfig(frequency = 1.0),
+                    backups = listOf(ShieldConfig(frequency = 2.0), ShieldConfig(frequency = 3.0)),
+                    byDeck = mapOf("bridge" to ShieldConfig(frequency = 4.0))
+                )
+            }
+
+            whenever {
+                shieldGrid {
+                    primary { frequency = 1.0 }
+                    backups {
+                        shieldConfig { frequency = 2.0 }
+                        add(ShieldConfig(frequency = 3.0))
+                    }
+                    byDeck {
+                        shieldConfig("bridge") { frequency = 4.0 }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `GeneratedDsl name - renamed generic builder from another package`() = test {
+        given {
+            expect {
+                ShieldGrid(
+                    emitter = ShieldEmitter(1),
+                    emitters = listOf(ShieldEmitter(2)),
+                    emittersByDeck = mapOf("bridge" to ShieldEmitter(3))
+                )
+            }
+
+            whenever {
+                shieldGrid {
+                    emitter { output = 1 }
+                    emitters { shieldEmitter { output = 2 } }
+                    emittersByDeck { shieldEmitter("bridge") { output = 3 } }
+                }
             }
         }
     }

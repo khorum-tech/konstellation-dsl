@@ -246,6 +246,7 @@ class AbstractPropertySchemaFactoryTest : UnitSim() {
             every { classDecl.getAllProperties() } returns emptySequence()
             io.mockk.every { classDecl.declarations } returns emptySequence()
             every { classDecl.docString } returns ""
+            every { classDecl.annotations } returns emptySequence()
             val adapter = TestAdapter(
                 propName = "inner",
                 actualPropTypeName = ClassName("org.test", "Inner"),
@@ -270,6 +271,7 @@ class AbstractPropertySchemaFactoryTest : UnitSim() {
             every { classDecl.getAllProperties() } returns sequenceOf(propDecl)
             io.mockk.every { classDecl.declarations } returns emptySequence()
             every { classDecl.docString } returns ""
+            every { classDecl.annotations } returns emptySequence()
 
             val adapter = TestAdapter(
                 propName = "engine",

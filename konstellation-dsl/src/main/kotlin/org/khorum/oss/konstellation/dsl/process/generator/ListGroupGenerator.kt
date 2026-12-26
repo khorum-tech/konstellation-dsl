@@ -16,7 +16,8 @@ private val LIST_GROUP_GENERATOR_CONFIG = GroupGenerator.Config(
     templates = GroupGenerator.Templates(
         prop = "mutableListOf()",
         itemsReturn = "return items.toList()",
-        builderAdd = "items.add(%T().apply(block).build())"
+        builderAdd = "items.add(%T().apply(block).build())",
+        builtAdd = "items.add(item)"
     ),
     propertyTypeAssigner = { _, className -> kpMutableListOf(className, nullable = false) },
     builtTypeAssigner = { _, nullable -> kpListOf(nullable) },

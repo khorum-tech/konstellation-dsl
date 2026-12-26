@@ -230,6 +230,36 @@ class GroupGeneratorTest : UnitSim() {
     }
 
     @Test
+    fun `ListGroupGenerator generated Group has add function for built items`() = test {
+        given {
+            val builder = KPTypeSpecBuilder()
+            builder.name = "TestBuilder"
+            val dc = DomainConfig(config, emptyMap(), domainWithListGroup, false)
+
+            expect { true }
+            whenever {
+                ListGroupGenerator().generate(builder, dc)
+                builder.build().toString().contains("fun add(item: org.test.StarShip)")
+            }
+        }
+    }
+
+    @Test
+    fun `MapGroupGenerator generated MapGroup has no add function`() = test {
+        given {
+            val builder = KPTypeSpecBuilder()
+            builder.name = "TestBuilder"
+            val dc = DomainConfig(config, emptyMap(), domainWithMapSingle, false)
+
+            expect { false }
+            whenever {
+                MapGroupGenerator().generate(builder, dc)
+                builder.build().toString().contains("fun add(")
+            }
+        }
+    }
+
+    @Test
     fun `MapGroupGenerator generated MapGroup has items function`() = test {
         given {
             val builder = KPTypeSpecBuilder()

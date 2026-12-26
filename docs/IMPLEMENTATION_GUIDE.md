@@ -274,6 +274,16 @@ fun tags(vararg items: String) { this.tags = items.toList() }
 fun tags(provider: () -> List<String>) { this.tags = provider() }
 ```
 
+For a list whose items are `@GeneratedDsl` classes, the block function takes the item builder's `Group` and is always generated. `withVararg` adds a function for already-built items, and `Group.add(item)` does the same inside the block:
+```kotlin
+fun passengers(block: PassengerDslBuilder.Group.() -> Unit) {
+    this.passengers = PassengerDslBuilder.Group().apply(block).items()
+}
+
+// withVararg = true:
+fun passengers(vararg items: Passenger) { this.passengers = items.toList() }
+```
+
 ---
 
 ### `@MapDsl` (property-level) — Map Property Configuration
